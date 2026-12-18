@@ -137,9 +137,9 @@ input,select,textarea{font:16px inherit;font-family:inherit;padding:8px 10px;bor
    <p>Example: MJ4011 = 1st DEN→DFW, MJ4012 = 2nd, MJ4021 = 1st DFW→DEN. Numbers are worked out automatically from your rotations (suspended rotations don't take a number).</p>
    <p><b>Registrations:</b> N1xxMJ for 737 MAX 8s in delivery order; a new type starts a new hundred (N201MJ).</p>
   </div></div>
-  <div class="card"><h2>Google Sheets sync <small id="syncInfo"></small></h2><div class="notes">
-   <p>When connected, every change is saved to your Meridian Air Operations Desk sheet (readable copy in its <b>App schedule</b> tab), and each device loads the latest version when opened.</p>
-   <div id="syncForm" class="fg"><label class="full">Script URL<input id="sUrl" placeholder="https://script.google.com/macros/s/…/exec"></label><label class="full">Sync key<input id="sKey" type="password" autocomplete="off"></label></div>
+  <div class="card"><h2>Cloud sync <small id="syncInfo"></small></h2><div class="notes">
+   <p>When connected, every change saves to the cloud and each device loads the latest version when opened. Connect a device once with its sync link.</p>
+   <div id="syncForm" class="fg"><label class="full">Sync key<input id="sKey" type="password" autocomplete="off"></label></div>
    <div class="bar" style="margin-top:10px"><button class="btn" id="sConn">Connect</button><button class="btn ghost" id="sLink">Copy link for another device</button><button class="btn ghost" id="sNow">Sync now</button><button class="btn del" id="sOff">Disconnect</button></div>
   </div></div>
   <div class="card"><h2>Backup</h2><div class="notes">
@@ -343,30 +343,28 @@ $("#addAc").onclick=()=>acDialog();
 $("#fleet").onclick=e=>{const r=e.target.closest("[data-ac]");if(r)acDialog(r.dataset.ac)};
 $("#addRt").onclick=()=>rtDialog();
 $("#routes").onclick=e=>{const r=e.target.closest("[data-rt]");if(r)rtDialog(r.dataset.rt)};
-$("#copyD").onclick=async()=>{const t=JSON.stringify(D);try{await navigator.clipboard.writeText(t);toast("Copied. Paste it to Claude")}catch(e){prompt("Copy this",t)}};
+$("#copyD").onclick=async()=>{const t=JSON.stringify(D);try{await navigator.clipboard.writeText(t);toast("Copied")}catch(e){prompt("Copy this",t)}};
 $("#exp").onclick=()=>{const b=new Blob([JSON.stringify(D,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`meridian-air-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(a.href)};
 $("#imp").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.rotations)||!Array.isArray(d.aircraft)||!Array.isArray(d.routes))throw 0;D=d;save();render();toast("Backup imported")}catch(_){toast("That file isn't a Meridian backup")}e.target.value=""};
 let rArm=false;$("#reset").onclick=e=>{if(!rArm){rArm=true;e.target.textContent="Tap again: this replaces everything";return}D=SEED();save();render();rArm=false;e.target.textContent="Reset to starting schedule";toast("Reset done")};
-/* ---------- Google Sheets sync (Apps Script web app in the ops sheet) ---------- */
+/* ---------- cloud sync (Supabase; a row is reachable only with its sync key) ---------- */
+const SB="https://ywkhjpfzqtfssbxbvnbl.supabase.co/rest/v1/rpc/",SBK="sb_publishable_ynkj3I8jm0LuXCNMCi4_6g_h-KVRc9f";
 const SK="meridian-sync";
 const Sync={cfg:null,t:null,
  st(s){$("#syncSt").textContent=s},
- rows(){const I=derive();const rs=[...D.rotations].sort((a,b)=>a.ac.localeCompare(b.ac)||I[a.id].d[0]-I[b.id].d[0]);const o=[];
-  rs.forEach(r=>{const x=I[r.id];o.push([live(r)?x.out:"",r.ac,"DEN",r.dest,r.t[0],r.t[1],dur(x.blkOut),r.status,r.notes||""],[live(r)?x.back:"",r.ac,r.dest,"DEN",r.t[2],r.t[3],dur(x.blkBack),r.status,r.notes||""])});return o},
- async call(body,cfg=this.cfg){const u=cfg.url+(cfg.url.includes("?")?"&":"?")+"key="+encodeURIComponent(cfg.key);
-  const r=await fetch(u,body?{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)}:{});const j=await r.json();if(!j.ok)throw new Error(j.error||"Sync failed");return j},
- push(){if(!this.cfg)return;this.st("Saving…");clearTimeout(this.t);this.t=setTimeout(async()=>{try{await this.call({data:D,rows:this.rows()});this.st("Saved to Sheets "+new Date().toTimeString().slice(0,5))}catch(e){this.st("Not synced · saved on this device")}},1200)},
+ async call(fn,body){const r=await fetch(SB+fn,{method:"POST",headers:{apikey:SBK,"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error(j.message||"Sync failed");return j},
+ push(){if(!this.cfg)return;this.st("Saving…");clearTimeout(this.t);this.t=setTimeout(async()=>{try{await this.call("meridian_put",{p_key:this.cfg.key,p_data:D});this.st("Saved to cloud "+new Date().toTimeString().slice(0,5))}catch(e){this.st("Not synced · saved on this device")}},1200)},
  async pull(){if(!this.cfg){this.st("");return}this.st("Syncing…");
-  try{const j=await this.call();const ru=j.data?.updated||0,lu=D.updated||0;
-   if(j.data&&ru>lu){D=j.data;localStorage.setItem(KEY,JSON.stringify(D));render();this.st("Loaded from Sheets")}
-   else if(!j.data||lu>ru)this.push();else this.st("In sync with Sheets")}
-  catch(e){this.st("Offline · saved on this device")}},
+  try{const r=await this.call("meridian_get",{p_key:this.cfg.key});const ru=r?.updated||0,lu=D.updated||0;
+   if(r&&r.rotations&&ru>lu){D=r;localStorage.setItem(KEY,JSON.stringify(D));render();this.st("Loaded from cloud")}
+   else if(!r||lu>ru){D.updated=D.updated||Date.now();this.push()}else this.st("In sync")}
+  catch(e){this.st(e.message==="Wrong sync key"?"Wrong sync key":"Offline · saved on this device")}},
  ui(){const on=!!this.cfg;$("#syncForm").hidden=on;$("#sConn").hidden=on;$("#sLink").hidden=$("#sOff").hidden=$("#sNow").hidden=!on;$("#syncInfo").textContent=on?"Connected":"Not connected"}
 };
-try{Sync.cfg=JSON.parse(localStorage.getItem(SK))}catch(e){}
+try{Sync.cfg=JSON.parse(localStorage.getItem(SK));if(!Sync.cfg?.key||Sync.cfg.url)Sync.cfg=null}catch(e){}
 if(location.hash.startsWith("#sync=")){try{Sync.cfg=JSON.parse(atob(decodeURIComponent(location.hash.slice(6))));localStorage.setItem(SK,JSON.stringify(Sync.cfg))}catch(e){}history.replaceState(null,"",location.pathname)}
-$("#sConn").onclick=async()=>{const cfg={url:$("#sUrl").value.trim(),key:$("#sKey").value.trim()};if(!cfg.url||!cfg.key){toast("Enter the script URL and key");return}
- try{await Sync.call(null,cfg);Sync.cfg=cfg;localStorage.setItem(SK,JSON.stringify(cfg));Sync.ui();toast("Connected to Google Sheets");Sync.pull()}catch(e){toast("Couldn't connect: "+e.message)}};
+$("#sConn").onclick=async()=>{const cfg={key:$("#sKey").value.trim()};if(!cfg.key){toast("Enter the sync key");return}
+ try{await Sync.call("meridian_get",{p_key:cfg.key});Sync.cfg=cfg;localStorage.setItem(SK,JSON.stringify(cfg));Sync.ui();toast("Connected");Sync.pull()}catch(e){toast("Couldn't connect: "+e.message)}};
 $("#sLink").onclick=async()=>{const l=location.origin+location.pathname+"#sync="+encodeURIComponent(btoa(JSON.stringify(Sync.cfg)));try{await navigator.clipboard.writeText(l);toast("Link copied. Open it on your other device")}catch(e){prompt("Copy this link",l)}};
 $("#sNow").onclick=()=>Sync.pull();
 let sArm=false;$("#sOff").onclick=e=>{if(!sArm){sArm=true;e.target.textContent="Tap again to disconnect";return}Sync.cfg=null;localStorage.removeItem(SK);Sync.ui();Sync.st("");sArm=false;e.target.textContent="Disconnect"};
