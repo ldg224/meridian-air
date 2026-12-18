@@ -253,20 +253,27 @@ function render(){
  $("#fstats").innerHTML=[["Aircraft",D.aircraft.length],["Seats",seats],["Flights / day",fl],["Hub","DEN"]].map(([l,v])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
  // routes
  $("#routes").innerHTML=D.routes.map(rt=>{const rs=D.rotations.filter(r=>r.dest===rt.code&&r.status==="Active");const t=typBlocks(rt.code);
-  return`<tr data-rt="${rt.code}" style="cursor:pointer"><td><b>${esc(rt.code)}</b></td><td class="hm">${esc(rt.name)}</td><td>${rt.intl?"Intl MJ"+rt.intl:`${rt.dir} ${DIRS[rt.dir]} · MJ${rt.dir}${String(rt.rr).padStart(2,"0")}x/${String(rt.rr+1).padStart(2,"0")}x`}</td><td>${dur(t[0])} / ${dur(t[1])}</td><td class="hm">${rt.off>0?"+":""}${rt.off}h</td><td>${rs.length}×</td></tr>`}).join("")||`<tr><td colspan="6" class="empty">No routes yet.</td></tr>`;
+  const lv=D.rotations.filter(r=>r.dest===rt.code&&live(r));
+  const outs=[...lv].sort((a,b)=>I[a.id].d[0]-I[b.id].d[0]).map(r=>`${I[r.id].out} ${r.t[0]}`),backs=[...lv].sort((a,b)=>I[a.id].d[2]-I[b.id].d[2]).map(r=>`${I[r.id].back} ${r.t[2]}`);
+  const nums=lv.length?`<div class="meta">Out: ${outs.join(" · ")}<br>Back: ${backs.join(" · ")}</div>`:`<div class="meta">No rotations yet. First flights will be ${fno(rt,0,1)} / ${fno(rt,1,1)}</div>`;
+  return`<tr data-rt="${rt.code}" style="cursor:pointer"><td><b>${esc(rt.code)}</b></td><td class="hm">${esc(rt.name)}</td><td>${rt.intl?"Intl MJ"+rt.intl:`${rt.dir} ${DIRS[rt.dir]} · MJ${rt.dir}${String(rt.rr).padStart(2,"0")}x/${String(rt.rr+1).padStart(2,"0")}x`}${nums}</td><td>${dur(t[0])} / ${dur(t[1])}</td><td class="hm">${rt.off>0?"+":""}${rt.off}h</td><td>${rs.length}×</td></tr>`}).join("")||`<tr><td colspan="6" class="empty">No routes yet.</td></tr>`;
 }
 // typical [out block, back block] for a route from existing rotations, else from distance
 function typBlocks(code){const rs=D.rotations.filter(r=>r.dest===code);if(rs.length){const c=rs.map(calc);const med=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)];return[med(c.map(x=>x.blkOut)),med(c.map(x=>x.blkBack))]}
  if(ap(code)){const b=Math.round((distKm("DEN",code)/780*60+30)/5)*5;return[b,b]}return[120,120]}
 
+// flight number for route pair rr (odd out / even back) and departure rank f
+const fno=(rt,back,f)=>rt.intl?"MJ"+rt.intl:`MJ${rt.dir}${String(rt.rr+(back?1:0)).padStart(2,"0")}${f}`;
+// numbers each live rotation gets with a trial rotation in place (for previews)
+function trialNumbers(trial,skipId){const keep=D.rotations;D.rotations=keep.filter(x=>x.id!==skipId).concat(trial?[trial]:[]);try{return derive()}finally{D.rotations=keep}}
 /* ---------- dialogs ---------- */
 const dlg=$("#dlg"),frm=$("#frm");
 function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2200)}
 function opts(list,sel){return list.map(([v,l])=>`<option value="${esc(v)}" ${v==sel?"selected":""}>${esc(l)}</option>`).join("")}
 
-function rotDialog(id,presetAc){
+function rotDialog(id,presetAc,presetDest){
  const r=id?D.rotations.find(x=>x.id===id):null;
- const acReg=r?r.ac:presetAc||D.aircraft[0]?.reg, dest=r?r.dest:D.routes[0]?.code;
+ const acReg=r?r.ac:presetAc||D.aircraft[0]?.reg, dest=r?r.dest:presetDest||D.routes[0]?.code;
  if(!D.routes.length){toast("Add a route first");return}
  frm.innerHTML=`<h3>${r?"Edit":"New"} rotation</h3><div class="fg">
   <label>Aircraft<select name="ac">${opts(D.aircraft.map(a=>[a.reg,a.reg]),acReg)}</select></label>
@@ -285,7 +292,13 @@ function rotDialog(id,presetAc){
   const dep=Math.ceil((last+60)/5)*5,off=(route(f.dest.value)?.off||0)*60,[bo,bb]=typBlocks(f.dest.value),turn=45;
   f.t0.value=hm(dep);f.t1.value=hm(dep+bo+off);f.t2.value=hm(dep+bo+turn+off);f.t3.value=hm(dep+bo+turn+bb)};
  const upd=()=>{frm.querySelectorAll(".dn").forEach(e=>e.textContent=f.dest.value);const x=calc({dest:f.dest.value,t:[f.t0.value,f.t1.value,f.t2.value,f.t3.value]});
-  $("#cc").innerHTML=`Out block <b>${dur(x.blkOut)}</b> · Turn <b style="${x.turn<40?"color:var(--amber)":""}">${dur(x.turn)}</b> · Back block <b>${dur(x.blkBack)}</b>${x.turn<40?' · <span style="color:var(--amber)">turn under 40 min</span>':""}`};
+  $("#cc").innerHTML=`Out block <b>${dur(x.blkOut)}</b> · Turn <b style="${x.turn<40?"color:var(--amber)":""}">${dur(x.turn)}</b> · Back block <b>${dur(x.blkBack)}</b>${x.turn<40?' · <span style="color:var(--amber)">turn under 40 min</span>':""}${numPreview()}`};
+ const numPreview=()=>{if(f.status.value==="Suspended")return"<br>Suspended rotations don't get flight numbers.";
+  const trial={id:"__t",ac:f.ac.value,dest:f.dest.value,t:[f.t0.value,f.t1.value,f.t2.value,f.t3.value],status:f.status.value};
+  if(trial.t.some(v=>!v))return"";
+  const before=derive(),after=trialNumbers(trial,id),tn=after.__t;
+  const moved=D.rotations.filter(x=>x.id!==id&&x.dest===trial.dest&&live(x)).flatMap(x=>[[before[x.id].out,after[x.id].out],[before[x.id].back,after[x.id].back]]).filter(([a,b])=>a!==b);
+  return`<br>Flight numbers: <b style="color:var(--red)">${tn.out}</b> DEN→${esc(trial.dest)} · <b style="color:var(--red)">${tn.back}</b> ${esc(trial.dest)}→DEN${moved.length?`<br><span style="color:var(--amber)">Renumbers: ${moved.map(([a,b])=>a+" → "+b).join(", ")}</span>`:""}`};
  if(r){[0,1,2,3].forEach(i=>f["t"+i].value=r.t[i])}else fill();
  upd();
  frm.oninput=e=>{if(!r&&(e.target.name==="ac"||e.target.name==="dest"))fill();upd()};
@@ -333,7 +346,7 @@ function rtDialog(code){
   const b=bearing("DEN",c),d=dirDigit(b),off=A[3]==null?null:A[3]-AIRPORTS.DEN[3],na=["US","CA","MX"].includes(A[4]);
   if(apply){f.name.value=A[0];f.dir.value=d;if(off!=null)f.off.value=off;f.rr.value=nextRR(d)}
   const rr=+f.rr.value,fd=+f.dir.value;
-  $("#sug").innerHTML=`${esc(A[0])} · bearing from DEN <b>${Math.round(b)}°</b> → <b>D = ${d} (${DIRS[d]})</b> · ${Math.round(distKm("DEN",c))} km${off!=null?` · ${off>=0?"+":""}${off}h vs DEN`:""}<br>Flights <b>MJ${fd}${String(rr).padStart(2,"0")}x</b> out / <b>MJ${fd}${String(rr+1).padStart(2,"0")}x</b> back${fd!==d?` · <span style="color:var(--amber)">D set to ${fd}, bearing says ${d}</span>`:""}${na?"":` · <span style="color:var(--amber)">outside North America: consider an international number (MJ1–99)</span>`}`};
+  $("#sug").innerHTML=`${esc(A[0])} · bearing from DEN <b>${Math.round(b)}°</b> → <b>D = ${d} (${DIRS[d]})</b> · ${Math.round(distKm("DEN",c))} km${off!=null?` · ${off>=0?"+":""}${off}h vs DEN`:""}<br>Flight numbers: <b>${[1,2,3].map(n=>`MJ${fd}${String(rr).padStart(2,"0")}${n}`).join(", ")}</b>… out of DEN, <b>${[1,2,3].map(n=>`MJ${fd}${String(rr+1).padStart(2,"0")}${n}`).join(", ")}</b>… back (1st, 2nd, 3rd departure of the day)${fd!==d?` · <span style="color:var(--amber)">D set to ${fd}, bearing says ${d}</span>`:""}${na?"":` · <span style="color:var(--amber)">outside North America: consider an international number (MJ1–99)</span>`}`};
  frm.oninput=e=>{const c=f.code.value.trim().toUpperCase();if(e.target.name==="code"&&!rt)describe(c,true);
   if(e.target.name==="dir"&&!rt)f.rr.value=nextRR(f.dir.value);if(e.target.name==="dir"||e.target.name==="rr")describe(c,false)};
  loadBig().then(()=>{if(dlg.open)describe(f.code.value.trim().toUpperCase(),!rt&&!!f.code.value)});
@@ -341,7 +354,8 @@ function rtDialog(code){
  frm.onsubmit=e=>{e.preventDefault();const c=f.code.value.trim().toUpperCase();if(!rt&&route(c)){toast(c+" already exists");return}
   const rr=+f.rr.value;if(rr%2===0){toast("Route pair must be odd (01, 03…)");return}
   const clash=D.routes.find(x=>x.code!==c&&!x.intl&&x.dir==f.dir.value&&x.rr==rr);if(clash&&!f.intl.value){toast(`MJ${f.dir.value}${String(rr).padStart(2,"0")}x is used by ${clash.code}`);return}
-  const o={code:c,name:f.name.value.trim(),dir:+f.dir.value,rr,off:+f.off.value,intl:f.intl.value?+f.intl.value:undefined};if(rt)Object.assign(rt,o);else D.routes.push(o);save();dlg.close();render()};
+  const o={code:c,name:f.name.value.trim(),dir:+f.dir.value,rr,off:+f.off.value,intl:f.intl.value?+f.intl.value:undefined};if(rt)Object.assign(rt,o);else D.routes.push(o);save();dlg.close();render();
+  if(!rt){toast(`${c} added: flights ${fno(o,0,1)} / ${fno(o,1,1)} onward`);if(D.aircraft.length)setTimeout(()=>rotDialog(null,null,c),300)}};
  $("#canB").onclick=()=>dlg.close();
  if(rt){let armed=false;$("#delB").onclick=e=>{if(D.rotations.some(r=>r.dest===rt.code)){toast("Delete its rotations first");return}if(!armed){armed=true;e.target.textContent="Tap again to delete";return}D.routes=D.routes.filter(x=>x!==rt);save();dlg.close();render()}}
  dlg.showModal();
