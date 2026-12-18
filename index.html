@@ -144,7 +144,7 @@ input,select,textarea{font:16px inherit;font-family:inherit;padding:8px 10px;bor
   </div></div>
   <div class="card"><h2>Backup</h2><div class="notes">
    <p>Everything is saved in this browser only. Export a backup to move it to another device, then import it there.</p>
-   <div class="bar"><button class="btn" id="exp">Export backup</button><label class="btn ghost" style="flex-direction:row;font-size:14px;color:var(--navy)">Import backup<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="btn del" id="reset">Reset to starting schedule</button></div>
+   <div class="bar"><button class="btn" id="copyD">Copy data</button><button class="btn ghost" id="exp">Export backup</button><label class="btn ghost" style="flex-direction:row;font-size:14px;color:var(--navy)">Import backup<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="btn del" id="reset">Reset to starting schedule</button></div>
   </div></div>
  </section>
 </main>
@@ -343,6 +343,7 @@ $("#addAc").onclick=()=>acDialog();
 $("#fleet").onclick=e=>{const r=e.target.closest("[data-ac]");if(r)acDialog(r.dataset.ac)};
 $("#addRt").onclick=()=>rtDialog();
 $("#routes").onclick=e=>{const r=e.target.closest("[data-rt]");if(r)rtDialog(r.dataset.rt)};
+$("#copyD").onclick=async()=>{const t=JSON.stringify(D);try{await navigator.clipboard.writeText(t);toast("Copied. Paste it to Claude")}catch(e){prompt("Copy this",t)}};
 $("#exp").onclick=()=>{const b=new Blob([JSON.stringify(D,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`meridian-air-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(a.href)};
 $("#imp").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.rotations)||!Array.isArray(d.aircraft)||!Array.isArray(d.routes))throw 0;D=d;save();render();toast("Backup imported")}catch(_){toast("That file isn't a Meridian backup")}e.target.value=""};
 let rArm=false;$("#reset").onclick=e=>{if(!rArm){rArm=true;e.target.textContent="Tap again: this replaces everything";return}D=SEED();save();render();rArm=false;e.target.textContent="Reset to starting schedule";toast("Reset done")};
