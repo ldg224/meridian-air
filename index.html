@@ -4,30 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Meridian Air · Ops</title>
-<meta name="theme-color" content="#14284B">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2314284B'/><path d='M16 6l2.6 6.5 7 .4-5.4 4.5 1.8 6.8L16 20.4l-6 3.8 1.8-6.8-5.4-4.5 7-.4z' fill='white'/></svg>">
+<meta name="theme-color" content="#0A1C42">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="img/icon-180.png">
 <style>
-:root{--navy:#14284B;--navy2:#1f3a68;--red:#C0392B;--silver:#B8C2CC;--bg:#eef1f5;--card:#fff;--ink:#14284B;--mute:#5f6b7d;--line:#dde3ea;--ok:#1d8a4e;--amber:#c27c00;--amberbg:#fff3d6;--redbg:#fbe3e0}
+:root{--navy:#0A1C42;--navy2:#1A3678;--blue:#2A4FA0;--teal:#3482A8;--teal2:#4FB3C8;--red:#C8372D;--silver:#B8C2CC;--bg:#eef1f5;--card:#fff;--ink:#0F2350;--mute:#5f6b7d;--line:#dde3ea;--ok:#1d8a4e;--amber:#c27c00;--amberbg:#fff3d6;--redbg:#fbe3e0}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:env(safe-area-inset-bottom)}
-header{background:var(--navy);color:#fff;border-bottom:3px solid var(--red);position:sticky;top:0;z-index:5}
+header{background:linear-gradient(180deg,#071533,#0C2250);color:#fff;position:sticky;top:0;z-index:5}
+header::after{content:"";display:block;height:5px;background:linear-gradient(115deg,#1A3678 0 18%,#3482A8 18% 30%,#0F2A5E 30% 44%,#4FB3C8 44% 52%,#2A4FA0 52% 68%,#6E7F96 68% 74%,#3482A8 74% 88%,#1A3678 88%)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{height:30px;width:auto;flex:none}
+.word{font-family:Rubik,system-ui,sans-serif;font-weight:800;font-size:23px;letter-spacing:-.01em;line-height:1}
 .top{display:flex;align-items:center;gap:10px;max-width:1100px;margin:0 auto;padding:12px 16px 0}
 .top svg{flex:none}
-h1{font-size:18px;margin:0;letter-spacing:.03em}
+h1{margin:0}
+h2,h3,.stat b{font-family:Rubik,system-ui,sans-serif}
 .sub{font-size:11px;color:var(--silver);text-transform:uppercase;letter-spacing:.12em}
 .syncst{margin-left:auto;font-size:11px;color:var(--silver);text-align:right;max-width:140px}
 nav{max-width:1100px;margin:6px auto 0;display:flex;overflow-x:auto;scrollbar-width:none;padding:0 8px}
 nav::-webkit-scrollbar{display:none}
 nav button{background:none;border:0;color:var(--silver);font:600 14px/1 inherit;font-family:inherit;padding:12px 12px 11px;border-bottom:3px solid transparent;margin-bottom:-3px;cursor:pointer;white-space:nowrap}
-nav button.on{color:#fff;border-color:#fff}
+nav button.on{color:#fff;border-color:var(--teal2)}
 main{max-width:1100px;margin:0 auto;padding:16px}
-.btn{font:600 14px inherit;font-family:inherit;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;background:var(--red);color:#fff;white-space:nowrap}
+.btn{font:600 14px inherit;font-family:inherit;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;background:var(--blue);color:#fff;white-space:nowrap}
 .btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
 .btn.sm{padding:6px 10px;font-size:13px}
 .btn.del{background:#fff;color:var(--red);border:1px solid var(--red)}
 .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font:600 13px inherit;font-family:inherit;color:var(--mute);cursor:pointer}
-.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chip.on{background:var(--navy2);color:#fff;border-color:var(--navy2)}
 .chip b{font-weight:700;margin-left:4px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
@@ -44,7 +52,7 @@ main{max-width:1100px;margin:0 auto;padding:16px}
 .rot.warn{box-shadow:inset 4px 0 var(--amber)}
 .legs{display:flex;flex-direction:column;gap:3px;font-variant-numeric:tabular-nums}
 .leg{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-.fn{font-weight:700;color:var(--red);min-width:58px}
+.fn{font-weight:700;color:var(--blue);min-width:58px;font-family:Rubik,system-ui,sans-serif}
 .meta{font-size:12px;color:var(--mute)}
 .meta .w{color:var(--amber);font-weight:700}
 .meta .x{color:var(--red);font-weight:700}
@@ -64,7 +72,7 @@ tr:last-child td{border-bottom:0}
 .tlrow .reg{width:64px;font-weight:700;font-size:12px}
 .track{position:relative;flex:1;height:24px;background:#f1f4f7;border-radius:5px}
 .blk{position:absolute;top:3px;bottom:3px;border-radius:3px;background:var(--navy);color:#fff;font-size:10px;display:grid;place-items:center;overflow:hidden}
-.blk.b{background:#4d6a99}.blk.x{background:var(--red)}
+.blk{background:var(--navy2)}.blk.b{background:var(--teal)}.blk.x{background:var(--red)}
 .hrs{display:flex;justify-content:space-between;margin-left:72px;font-size:10px;color:var(--mute)}
 .notes{padding:12px 14px;color:var(--mute);font-size:13px}
 .notes p{margin:0 0 8px}
@@ -80,6 +88,9 @@ input,select,textarea{font:16px inherit;font-family:inherit;padding:8px 10px;bor
 .acts{display:flex;gap:8px;margin-top:14px}
 .acts .sp{flex:1}
 .hint{font-size:12px;color:var(--mute);font-weight:400}
+.hero{background:radial-gradient(ellipse at 50% 30%,#0E2A5C,#071533 70%);border-radius:12px;margin-bottom:14px;padding:10px 10px 14px;text-align:center;overflow:hidden}
+.hero img{width:100%;max-width:760px;display:block;margin:0 auto;-webkit-mask-image:radial-gradient(ellipse 75% 70% at 50% 50%,#000 70%,transparent 100%);mask-image:radial-gradient(ellipse 75% 70% at 50% 50%,#000 70%,transparent 100%)}
+.hero .cap{color:#fff;font-family:Rubik,system-ui,sans-serif}.hero .cap b{display:block;font-size:18px;font-weight:600}.hero .cap span{color:var(--silver);font-size:12px}
 [hidden]{display:none!important}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;z-index:20}
 @media(max-width:700px){
@@ -94,8 +105,7 @@ input,select,textarea{font:16px inherit;font-family:inherit;padding:8px 10px;bor
 <body>
 <header>
  <div class="top">
-  <svg width="34" height="34" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#1f3a68"/><path d="M16 6l2.6 6.5 7 .4-5.4 4.5 1.8 6.8L16 20.4l-6 3.8 1.8-6.8-5.4-4.5 7-.4z" fill="#fff"/><rect y="28" width="32" height="2" fill="#C0392B"/></svg>
-  <div><h1>MERIDIAN AIR</h1><div class="sub">MJ · Ops desk · DEN</div></div>
+  <h1 class="brand"><img src="img/eagle-white.png" alt=""><span><span class="word">Meridian</span><span class="sub" style="display:block;margin-top:3px">MJ · Ops desk · DEN</span></span></h1>
   <div class="syncst" id="syncSt"></div>
   <button class="btn" id="addRot">+ Rotation</button>
  </div>
@@ -120,6 +130,7 @@ input,select,textarea{font:16px inherit;font-family:inherit;padding:8px 10px;bor
   <div class="card"><h2>Day at a glance <small>Denver time</small></h2><div class="tl" id="tl"></div></div>
  </section>
  <section id="v-fleet" hidden>
+  <div class="hero"><img src="img/livery.jpg" alt="Meridian Boeing 737 MAX 8 in fleet livery"><div class="cap"><b>Boeing 737 MAX 8</b><span>Meridian fleet livery</span></div></div>
   <div class="stats" id="fstats"></div>
   <div class="card"><h2>Fleet<button class="btn sm" id="addAc">+ Aircraft</button></h2>
    <table><thead><tr><th>Reg</th><th class="hm">Type</th><th>Seats</th><th>Flts/day</th><th class="hm">First dep</th><th class="hm">Last arr</th><th>Block h</th><th class="hm">Status</th></tr></thead><tbody id="fleet"></tbody></table>
@@ -298,7 +309,7 @@ function rotDialog(id,presetAc,presetDest){
   if(trial.t.some(v=>!v))return"";
   const before=derive(),after=trialNumbers(trial,id),tn=after.__t;
   const moved=D.rotations.filter(x=>x.id!==id&&x.dest===trial.dest&&live(x)).flatMap(x=>[[before[x.id].out,after[x.id].out],[before[x.id].back,after[x.id].back]]).filter(([a,b])=>a!==b);
-  return`<br>Flight numbers: <b style="color:var(--red)">${tn.out}</b> DEN→${esc(trial.dest)} · <b style="color:var(--red)">${tn.back}</b> ${esc(trial.dest)}→DEN${moved.length?`<br><span style="color:var(--amber)">Renumbers: ${moved.map(([a,b])=>a+" → "+b).join(", ")}</span>`:""}`};
+  return`<br>Flight numbers: <b style="color:var(--blue)">${tn.out}</b> DEN→${esc(trial.dest)} · <b style="color:var(--blue)">${tn.back}</b> ${esc(trial.dest)}→DEN${moved.length?`<br><span style="color:var(--amber)">Renumbers: ${moved.map(([a,b])=>a+" → "+b).join(", ")}</span>`:""}`};
  if(r){[0,1,2,3].forEach(i=>f["t"+i].value=r.t[i])}else fill();
  upd();
  frm.oninput=e=>{if(!r&&(e.target.name==="ac"||e.target.name==="dest"))fill();upd()};
