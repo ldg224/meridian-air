@@ -259,8 +259,8 @@ function rotDialog(id,presetAc){
   <label>Aircraft<select name="ac">${opts(D.aircraft.map(a=>[a.reg,a.reg]),acReg)}</select></label>
   <label>Destination<select name="dest">${opts(D.routes.map(x=>[x.code,x.code+" · "+x.name]),dest)}</select></label>
   <label>Dep DEN<input type="time" name="t0" required></label>
-  <label>Arr <span class="dn"></span> (local)<input type="time" name="t1" required></label>
-  <label>Dep <span class="dn"></span> (local)<input type="time" name="t2" required></label>
+  <label><span>Arr <span class="dn"></span> (local)</span><input type="time" name="t1" required></label>
+  <label><span>Dep <span class="dn"></span> (local)</span><input type="time" name="t2" required></label>
   <label>Arr DEN<input type="time" name="t3" required></label>
   <div class="calc" id="cc"></div>
   <label>Status<select name="status">${opts([["Active","Active"],["Planned","Planned"],["Suspended","Suspended"]],r?r.status:"Active")}</select></label>
