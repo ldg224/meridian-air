@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meridian Air Operations</title>
+<meta name="theme-color" content="#0f1f3d">
+<style>
+:root{--navy:#0f1f3d;--navy2:#1a2f57;--gold:#e8b44c;--bg:#f3f5f9;--card:#fff;--ink:#14213d;--mute:#63708a;--line:#e2e6ee;--ok:#1f9d55;--warn:#d08a00;--sky:#2f6fd6}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:18px 20px 0}
+.top{display:flex;align-items:center;gap:12px;max-width:1100px;margin:0 auto}
+.logo{width:38px;height:38px;border-radius:50%;background:conic-gradient(var(--gold) 0 25%,#fff 0 50%,var(--gold) 0 75%,#fff 0);display:grid;place-items:center}
+.logo span{width:24px;height:24px;border-radius:50%;background:var(--navy)}
+h1{font-size:20px;margin:0;letter-spacing:.02em}
+.sub{font-size:12px;color:#b9c4dc;text-transform:uppercase;letter-spacing:.12em}
+.clock{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
+.clock b{font-size:22px;display:block}
+.clock small{color:#b9c4dc;font-size:11px}
+nav{max-width:1100px;margin:14px auto 0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav button{background:none;border:0;color:#b9c4dc;font:600 14px inherit;font-family:inherit;padding:10px 14px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+nav button.on{color:#fff;border-color:var(--gold)}
+main{max-width:1100px;margin:0 auto;padding:20px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.stat b{font-size:26px;display:block;font-variant-numeric:tabular-nums}
+.stat span{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:18px}
+.card h2{font-size:15px;margin:0;padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.card h2 .tag{margin-left:auto;font-weight:500;color:var(--mute);font-size:12px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);padding:9px 12px;background:#f8f9fc;border-bottom:1px solid var(--line)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+.fl{font-weight:700;color:var(--sky)}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}
+.p-sched{background:#eef2f8;color:var(--mute)}
+.p-board{background:#fff4dc;color:var(--warn)}
+.p-air{background:#e3eeff;color:var(--sky)}
+.p-land{background:#e2f5ea;color:var(--ok)}
+.filters{display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.filters input,.filters select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:#fff}
+.filters input{flex:1;min-width:140px}
+.tl{padding:14px 16px}
+.tlrow{display:flex;align-items:center;gap:10px;margin:8px 0}
+.tlrow .reg{width:70px;font-weight:700;font-size:13px}
+.track{position:relative;flex:1;height:26px;background:#f3f5f9;border-radius:6px}
+.blk{position:absolute;top:3px;bottom:3px;border-radius:4px;background:var(--navy2);color:#fff;font-size:10px;display:grid;place-items:center;overflow:hidden;white-space:nowrap}
+.blk.back{background:#4a6aa3}
+.now{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--gold)}
+.hrs{display:flex;justify-content:space-between;margin-left:80px;font-size:10px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.grid .stat h3{margin:0 0 4px;font-size:17px}
+.seat{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:10px 0 6px}
+.seat i{display:block}
+.leg{font-size:12px;color:var(--mute)}
+.compass{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:300px;margin:16px auto}
+.compass div{aspect-ratio:1;background:#f3f5f9;border-radius:8px;display:grid;place-items:center;text-align:center;font-size:11px;color:var(--mute)}
+.compass div b{display:block;font-size:22px;color:var(--ink)}
+.compass .c{background:var(--navy);color:#fff}
+.compass .used{background:#fff4dc}
+.note{padding:14px 16px;color:var(--mute);font-size:13px}
+[hidden]{display:none!important}
+footer{text-align:center;color:var(--mute);font-size:12px;padding:20px}
+@media(max-width:700px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ main{padding:12px}
+ h1{font-size:17px}
+ .clock b{font-size:18px}
+ .hide-m{display:none}
+ td,th{padding:8px}
+ table{font-size:14px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div class="logo"><span></span></div>
+  <div><h1>Meridian Air</h1><div class="sub">Operations Desk · DEN hub</div></div>
+  <div class="clock"><b id="clk">--:--</b><small>Denver time</small></div>
+ </div>
+ <nav id="nav">
+  <button data-v="board" class="on">Departures</button>
+  <button data-v="sched">Schedule</button>
+  <button data-v="fleet">Fleet</button>
+  <button data-v="routes">Routes</button>
+  <button data-v="num">Numbering</button>
+ </nav>
+</header>
+<main>
+ <section id="v-board">
+  <div class="stats" id="stats"></div>
+  <div class="card"><h2>Today's board<span class="tag" id="boardTag"></span></h2>
+   <table><thead><tr><th>Flight</th><th>Route</th><th>Dep</th><th class="hide-m">Arr</th><th class="hide-m">Aircraft</th><th>Status</th></tr></thead><tbody id="board"></tbody></table>
+  </div>
+  <div class="card"><h2>Aircraft rotations</h2><div class="tl" id="tl"></div></div>
+ </section>
+
+ <section id="v-sched" hidden>
+  <div class="card"><h2>Flight schedule<span class="tag" id="schedTag"></span></h2>
+   <div class="filters">
+    <input id="q" placeholder="Search flight, airport or aircraft">
+    <select id="fDir"><option value="">All directions</option></select>
+    <select id="fAc"><option value="">All aircraft</option></select>
+   </div>
+   <table><thead><tr><th>Flight</th><th>From</th><th>To</th><th>Dep</th><th>Arr</th><th class="hide-m">Aircraft</th><th class="hide-m">Days</th><th class="hide-m">Direction</th></tr></thead><tbody id="sched"></tbody></table>
+  </div>
+ </section>
+
+ <section id="v-fleet" hidden>
+  <div class="stats" id="fstats"></div>
+  <div class="grid" id="fleet"></div>
+ </section>
+
+ <section id="v-routes" hidden>
+  <div class="card"><h2>Route network from Denver</h2>
+   <table><thead><tr><th>Destination</th><th>Airport</th><th>Direction</th><th class="hide-m">Outbound</th><th class="hide-m">Return</th><th>Daily</th></tr></thead><tbody id="routes"></tbody></table>
+  </div>
+ </section>
+
+ <section id="v-num" hidden>
+  <div class="card"><h2>How flight numbers work</h2>
+   <div class="note">Every flight is <b>MJ</b> + 4 digits. The first digit is the compass direction of the destination from Denver. Outbound blocks end <b>01x</b>, returns <b>02x</b> (e.g. MJ3011 DEN→ORD, MJ3021 ORD→DEN). All aircraft are registered <b>N1xxMJ</b>.</div>
+   <div class="compass" id="compass"></div>
+   <table><thead><tr><th>Digit</th><th>Direction</th><th>Example cities</th></tr></thead><tbody id="num"></tbody></table>
+  </div>
+ </section>
+</main>
+<footer>Meridian Air is a virtual airline. Not a real carrier.</footer>
+
+<script>
+const FLIGHTS=[
+["MJ3011","N101MJ","DEN","ORD","06:00","09:05","East"],
+["MJ3021","N101MJ","ORD","DEN","09:50","11:00","East"],
+["MJ3012","N101MJ","DEN","ORD","12:00","15:05","East"],
+["MJ3022","N101MJ","ORD","DEN","15:50","17:00","East"],
+["MJ3013","N101MJ","DEN","ORD","18:00","21:00","East"],
+["MJ3023","N101MJ","ORD","DEN","21:45","22:55","East"],
+["MJ4011","N103MJ","DEN","DFW","06:00","08:30","Southeast"],
+["MJ4021","N103MJ","DFW","DEN","09:15","10:00","Southeast"],
+["MJ4012","N103MJ","DEN","DFW","11:00","13:30","Southeast"],
+["MJ4022","N103MJ","DFW","DEN","14:15","15:00","Southeast"],
+["MJ4013","N103MJ","DEN","DFW","16:00","18:30","Southeast"],
+["MJ4023","N103MJ","DFW","DEN","19:15","20:00","Southeast"],
+["MJ6011","N102MJ","DEN","LAX","06:15","07:15","Southwest"],
+["MJ6021","N102MJ","LAX","DEN","08:00","11:00","Southwest"],
+["MJ6012","N102MJ","DEN","LAX","12:00","13:00","Southwest"],
+["MJ6022","N102MJ","LAX","DEN","13:45","16:45","Southwest"],
+["MJ6013","N102MJ","DEN","LAX","18:00","19:10","Southwest"],
+["MJ6023","N102MJ","LAX","DEN","19:55","22:55","Southwest"]
+].map(f=>({no:f[0],ac:f[1],from:f[2],to:f[3],dep:f[4],arr:f[5],dir:f[6],days:"Daily",status:"Active"}));
+const FLEET=[["N101MJ","737 MAX 8",12,24,132,"In service","DEN"],["N102MJ","737 MAX 8",12,24,132,"In service","DEN"],["N103MJ","737 MAX 8",12,24,132,"In service","DEN"]];
+const ROUTES=[["Chicago O'Hare","ORD",3,"East","MJ301x","MJ302x",3],["Dallas/Fort Worth","DFW",4,"Southeast","MJ401x","MJ402x",3],["Los Angeles","LAX",6,"Southwest","MJ601x","MJ602x",3]];
+const NUM=[[1,"North","Few US cities; Canada and Mexico later"],[2,"Northeast","Minneapolis"],[3,"East","Chicago, Detroit, Toronto, New York, Boston, Atlanta"],[4,"Southeast","Dallas, Houston, New Orleans, Orlando, Miami"],[5,"South","Albuquerque, Mexico City"],[6,"Southwest","Phoenix, San Diego, Los Angeles"],[7,"West","Las Vegas, Salt Lake City, San Francisco"],[8,"Northwest","Seattle, Portland, Billings, Calgary, Anchorage"]];
+// Times are local; offset of each airport from Denver (hours) to put everything on a Denver clock.
+const OFF={DEN:0,ORD:1,DFW:1,LAX:-1};
+const $=s=>document.querySelector(s);
+const mins=t=>{const[h,m]=t.split(":").map(Number);return h*60+m};
+const pad=t=>t.padStart(5,"0");
+const denDep=f=>mins(f.dep)-OFF[f.from]*60, denArr=f=>mins(f.arr)-OFF[f.to]*60;
+function denverNow(){const p=new Intl.DateTimeFormat("en-GB",{timeZone:"America/Denver",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date());const h=+p.find(x=>x.type==="hour").value%24,m=+p.find(x=>x.type==="minute").value;return h*60+m}
+function status(f,n){const d=denDep(f),a=denArr(f);if(n>=a)return["Landed","p-land"];if(n>=d)return["Airborne","p-air"];if(n>=d-40)return["Boarding","p-board"];return["Scheduled","p-sched"]}
+const fmt=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+
+function renderBoard(){
+ const n=denverNow();$("#clk").textContent=fmt(n);
+ const list=[...FLIGHTS].sort((a,b)=>denDep(a)-denDep(b));
+ const c={Scheduled:0,Boarding:0,Airborne:0,Landed:0};
+ $("#board").innerHTML=list.map(f=>{const[s,k]=status(f,n);c[s]++;return`<tr><td class="fl">${f.no}</td><td>${f.from} → ${f.to}</td><td>${pad(f.dep)}</td><td class="hide-m">${pad(f.arr)}</td><td class="hide-m">${f.ac}</td><td><span class="pill ${k}">${s}</span></td></tr>`}).join("");
+ $("#stats").innerHTML=[["Flights today",FLIGHTS.length],["Airborne now",c.Airborne],["Boarding",c.Boarding],["Completed",c.Landed]].map(([l,v])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+ $("#boardTag").textContent="Local times · status vs Denver clock";
+ // timeline 05:00-24:00 Denver
+ const S=300,E=1440,pct=m=>((m-S)/(E-S)*100);
+ $("#tl").innerHTML=FLEET.map(([r])=>`<div class="tlrow"><div class="reg">${r}</div><div class="track">${FLIGHTS.filter(f=>f.ac===r).map(f=>`<div class="blk ${f.from==="DEN"?"":"back"}" style="left:${pct(denDep(f))}%;width:${pct(denArr(f))-pct(denDep(f))}%" title="${f.no} ${f.from}-${f.to}">${f.no.slice(2)}</div>`).join("")}${n>=S?`<div class="now" style="left:${pct(n)}%"></div>`:""}</div></div>`).join("")+`<div class="hrs"><span>05</span><span>09</span><span>13</span><span>17</span><span>21</span><span>24</span></div>`;
+}
+function renderSched(){
+ const q=$("#q").value.toLowerCase(),d=$("#fDir").value,a=$("#fAc").value;
+ const rows=FLIGHTS.filter(f=>(!d||f.dir===d)&&(!a||f.ac===a)&&(!q||Object.values(f).join(" ").toLowerCase().includes(q)));
+ $("#sched").innerHTML=rows.map(f=>`<tr><td class="fl">${f.no}</td><td>${f.from}</td><td>${f.to}</td><td>${pad(f.dep)}</td><td>${pad(f.arr)}</td><td class="hide-m">${f.ac}</td><td class="hide-m">${f.days}</td><td class="hide-m">${f.dir}</td></tr>`).join("")||`<tr><td colspan="8" class="note">No flights match.</td></tr>`;
+ $("#schedTag").textContent=rows.length+" of "+FLIGHTS.length+" flights";
+}
+[...new Set(FLIGHTS.map(f=>f.dir))].forEach(x=>$("#fDir").add(new Option(x,x)));
+FLEET.forEach(f=>$("#fAc").add(new Option(f[0],f[0])));
+["q","fDir","fAc"].forEach(id=>$("#"+id).addEventListener("input",renderSched));
+
+const seats=FLEET.reduce((s,f)=>s+f[2]+f[3]+f[4],0);
+$("#fstats").innerHTML=[["Aircraft",FLEET.length],["Total seats",seats],["Flights / day",FLIGHTS.length],["Base","DEN"]].map(([l,v])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+$("#fleet").innerHTML=FLEET.map(([r,t,b,p,e,s,base])=>{const tot=b+p+e,fl=FLIGHTS.filter(f=>f.ac===r);return`<div class="stat"><h3>${r}</h3><div class="leg">${t} · ${s} · ${base}</div><div class="seat"><i style="width:${b/tot*100}%;background:var(--navy)"></i><i style="width:${p/tot*100}%;background:var(--gold)"></i><i style="width:${e/tot*100}%;background:#9fb3d9"></i></div><div class="leg">${b} Business · ${p} Premium · ${e} Economy = <b>${tot}</b></div><div class="leg" style="margin-top:8px">${fl.length} flights · DEN ⇄ ${fl[0].to==="DEN"?fl[0].from:fl[0].to}</div></div>`}).join("");
+$("#routes").innerHTML=ROUTES.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]} · ${r[3]}</td><td class="hide-m">${r[4]}</td><td class="hide-m">${r[5]}</td><td>${r[6]}×</td></tr>`).join("");
+$("#num").innerHTML=NUM.map(r=>`<tr><td class="fl">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("");
+const used=new Set(ROUTES.map(r=>r[2]));
+const pos=[8,1,2,7,0,3,6,5,4];
+$("#compass").innerHTML=pos.map(d=>d===0?`<div class="c"><b>DEN</b>hub</div>`:`<div class="${used.has(d)?"used":""}"><b>${d}</b>${NUM[d-1][1]}</div>`).join("");
+
+$("#nav").addEventListener("click",e=>{const v=e.target.dataset.v;if(!v)return;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b===e.target));document.querySelectorAll("main section").forEach(s=>s.hidden=s.id!=="v-"+v)});
+renderBoard();renderSched();setInterval(renderBoard,30000);
+</script>
+</body>
+</html>
