@@ -156,9 +156,16 @@ input,select,textarea{font:16px inherit;font-family:inherit;padding:8px 10px;bor
 // code: [name, lat, lon, standard-time UTC offset]
 const AIRPORTS={DEN:["Denver",39.86,-104.67,-7],ORD:["Chicago O'Hare",41.98,-87.90,-6],MDW:["Chicago Midway",41.79,-87.75,-6],DFW:["Dallas/Fort Worth",32.90,-97.04,-6],LAX:["Los Angeles",33.94,-118.41,-8],MSP:["Minneapolis",44.88,-93.22,-6],DTW:["Detroit",42.21,-83.35,-5],YYZ:["Toronto",43.68,-79.63,-5],JFK:["New York JFK",40.64,-73.78,-5],LGA:["New York LaGuardia",40.78,-73.87,-5],EWR:["Newark",40.69,-74.17,-5],BOS:["Boston",42.36,-71.01,-5],ATL:["Atlanta",33.64,-84.43,-5],IAD:["Washington Dulles",38.95,-77.46,-5],PHL:["Philadelphia",39.87,-75.24,-5],CLT:["Charlotte",35.21,-80.94,-5],IAH:["Houston",29.99,-95.34,-6],MSY:["New Orleans",29.99,-90.26,-6],MCO:["Orlando",28.43,-81.31,-5],MIA:["Miami",25.79,-80.29,-5],TPA:["Tampa",27.98,-82.53,-5],AUS:["Austin",30.19,-97.67,-6],ABQ:["Albuquerque",35.04,-106.61,-7],MEX:["Mexico City",19.44,-99.07,-6],PHX:["Phoenix",33.43,-112.01,-7],SAN:["San Diego",32.73,-117.19,-8],LAS:["Las Vegas",36.08,-115.15,-8],SLC:["Salt Lake City",40.79,-111.98,-7],SFO:["San Francisco",37.62,-122.38,-8],SEA:["Seattle",47.45,-122.31,-8],PDX:["Portland",45.59,-122.60,-8],BIL:["Billings",45.81,-108.54,-7],YYC:["Calgary",51.13,-114.01,-7],ANC:["Anchorage",61.17,-149.99,-9],HNL:["Honolulu",21.32,-157.92,-10],STL:["St. Louis",38.75,-90.37,-6],MCI:["Kansas City",39.30,-94.71,-6],BNA:["Nashville",36.12,-86.68,-6],OMA:["Omaha",41.30,-95.89,-6],BOI:["Boise",43.56,-116.22,-7],YVR:["Vancouver",49.19,-123.18,-8]};
 const DIRS=["","N","NE","E","SE","S","SW","W","NW"];
-function bearing(a,b){const r=Math.PI/180,[,la1,lo1]=AIRPORTS[a],[,la2,lo2]=AIRPORTS[b];const y=Math.sin((lo2-lo1)*r)*Math.cos(la2*r),x=Math.cos(la1*r)*Math.sin(la2*r)-Math.sin(la1*r)*Math.cos(la2*r)*Math.cos((lo2-lo1)*r);return(Math.atan2(y,x)/r+360)%360}
+// World list (airports.json, ~7,900 IATA codes) loads on first use; built-ins above win for names.
+let BIG=null,bigLoad=null;
+const loadBig=()=>bigLoad||(bigLoad=fetch("airports.json").then(r=>r.json()).then(j=>BIG=j).catch(()=>{bigLoad=null}));
+// Standard-time (January) UTC offset in hours for an IANA zone
+function stdOff(tz){try{const p=new Intl.DateTimeFormat("en-US",{timeZone:tz,timeZoneName:"shortOffset"}).formatToParts(new Date(Date.UTC(2026,0,15,12))).find(x=>x.type==="timeZoneName").value;const m=p.match(/GMT([+-]\d+)?(?::(\d+))?/);return m&&m[1]?+m[1]+(m[1].startsWith("-")?-1:1)*(+(m[2]||0))/60:0}catch(e){return null}}
+// [name, lat, lon, UTC offset, country] or null
+function ap(c){c=(c||"").toUpperCase();if(AIRPORTS[c]){const a=AIRPORTS[c],b=BIG&&BIG[c];return[a[0],a[1],a[2],a[3],b?b[4]:"US"]}if(BIG&&BIG[c]){const b=BIG[c];return[b[0],b[1],b[2],stdOff(b[3]),b[4]]}return null}
+function bearing(a,b){const r=Math.PI/180,[,la1,lo1]=ap(a),[,la2,lo2]=ap(b);const y=Math.sin((lo2-lo1)*r)*Math.cos(la2*r),x=Math.cos(la1*r)*Math.sin(la2*r)-Math.sin(la1*r)*Math.cos(la2*r)*Math.cos((lo2-lo1)*r);return(Math.atan2(y,x)/r+360)%360}
 const dirDigit=b=>Math.floor(((b+22.5)%360)/45)+1;
-function distKm(a,b){const r=Math.PI/180,[,la1,lo1]=AIRPORTS[a],[,la2,lo2]=AIRPORTS[b];const h=Math.sin((la2-la1)*r/2)**2+Math.cos(la1*r)*Math.cos(la2*r)*Math.sin((lo2-lo1)*r/2)**2;return 12742*Math.asin(Math.sqrt(h))}
+function distKm(a,b){const r=Math.PI/180,[,la1,lo1]=ap(a),[,la2,lo2]=ap(b);const h=Math.sin((la2-la1)*r/2)**2+Math.cos(la1*r)*Math.cos(la2*r)*Math.sin((lo2-lo1)*r/2)**2;return 12742*Math.asin(Math.sqrt(h))}
 
 /* ---------- seed ---------- */
 const SEED=()=>({
@@ -250,7 +257,7 @@ function render(){
 }
 // typical [out block, back block] for a route from existing rotations, else from distance
 function typBlocks(code){const rs=D.rotations.filter(r=>r.dest===code);if(rs.length){const c=rs.map(calc);const med=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)];return[med(c.map(x=>x.blkOut)),med(c.map(x=>x.blkBack))]}
- if(AIRPORTS[code]){const b=Math.round((distKm("DEN",code)/780*60+30)/5)*5;return[b,b]}return[120,120]}
+ if(ap(code)){const b=Math.round((distKm("DEN",code)/780*60+30)/5)*5;return[b,b]}return[120,120]}
 
 /* ---------- dialogs ---------- */
 const dlg=$("#dlg"),frm=$("#frm");
@@ -314,17 +321,23 @@ function rtDialog(code){
  frm.innerHTML=`<h3>${rt?"Edit":"New"} route</h3><div class="fg">
   <label>Airport code<input name="code" list="apl" required maxlength="4" value="${esc(rt?.code)}" ${rt?"readonly":""} style="text-transform:uppercase"><datalist id="apl">${Object.entries(AIRPORTS).filter(([k])=>k!=="DEN").map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</datalist></label>
   <label>Name<input name="name" required value="${esc(rt?.name)}"></label>
-  <label>Compass digit<select name="dir">${opts(DIRS.slice(1).map((d,i)=>[i+1,`${i+1} · ${d}`]),rt?rt.dir:3)}</select></label>
+  <label>Compass digit (D) <span class="hint">auto from airport</span><select name="dir">${opts(DIRS.slice(1).map((d,i)=>[i+1,`${i+1} · ${d}`]),rt?rt.dir:3)}</select></label>
   <label>Route pair (out)<input type="number" min="1" step="2" name="rr" value="${rt?rt.rr:1}"></label>
   <label>Time zone vs DEN (h)<input type="number" step="0.5" name="off" value="${rt?rt.off:0}"></label>
   <label>International no. <span class="hint">(1–99, else blank)</span><input type="number" min="1" max="99" name="intl" value="${rt?.intl||""}"></label>
-  <div class="calc" id="sug">Pick a known airport to fill direction, time zone and the next free route pair.</div>
+  <div class="calc" id="sug">Type any airport code: D, time zone, name and the next free route pair fill in.</div>
  </div><div class="acts">${rt?'<button type="button" class="btn del" id="delB">Delete</button>':""}<span class="sp"></span><button type="button" class="btn ghost" id="canB">Cancel</button><button class="btn">Save</button></div>`;
  const f=frm.elements;
  const nextRR=(dir)=>{const used=D.routes.filter(x=>x.dir==dir&&x.code!==code&&!x.intl).map(x=>x.rr);let n=1;while(used.includes(n))n+=2;return n};
- frm.oninput=e=>{if(e.target.name==="code"&&!rt){const c=f.code.value.toUpperCase();if(AIRPORTS[c]){const b=bearing("DEN",c),d=dirDigit(b);f.name.value=AIRPORTS[c][0];f.dir.value=d;f.off.value=AIRPORTS[c][3]-AIRPORTS.DEN[3];f.rr.value=nextRR(d);
-   $("#sug").innerHTML=`Bearing from DEN <b>${Math.round(b)}°</b> → digit <b>${d} (${DIRS[d]})</b> · ${Math.round(distKm("DEN",c))} km · flights <b>MJ${d}${String(f.rr.value).padStart(2,"0")}x / MJ${d}${String(+f.rr.value+1).padStart(2,"0")}x</b>`}}
-  if(e.target.name==="dir"&&!rt)f.rr.value=nextRR(f.dir.value)};
+ const describe=(c,apply)=>{const A=ap(c);if(!A||c==="DEN"){$("#sug").innerHTML=c.length===3?(BIG?`<b>${esc(c)}</b> isn't in the airport list. Set D and time zone by hand.`:"Loading airport list…"):"Type any airport code: D, time zone, name and the next free route pair fill in.";return}
+  const b=bearing("DEN",c),d=dirDigit(b),off=A[3]==null?null:A[3]-AIRPORTS.DEN[3],na=["US","CA","MX"].includes(A[4]);
+  if(apply){f.name.value=A[0];f.dir.value=d;if(off!=null)f.off.value=off;f.rr.value=nextRR(d)}
+  const rr=+f.rr.value,fd=+f.dir.value;
+  $("#sug").innerHTML=`${esc(A[0])} · bearing from DEN <b>${Math.round(b)}°</b> → <b>D = ${d} (${DIRS[d]})</b> · ${Math.round(distKm("DEN",c))} km${off!=null?` · ${off>=0?"+":""}${off}h vs DEN`:""}<br>Flights <b>MJ${fd}${String(rr).padStart(2,"0")}x</b> out / <b>MJ${fd}${String(rr+1).padStart(2,"0")}x</b> back${fd!==d?` · <span style="color:var(--amber)">D set to ${fd}, bearing says ${d}</span>`:""}${na?"":` · <span style="color:var(--amber)">outside North America: consider an international number (MJ1–99)</span>`}`};
+ frm.oninput=e=>{const c=f.code.value.trim().toUpperCase();if(e.target.name==="code"&&!rt)describe(c,true);
+  if(e.target.name==="dir"&&!rt)f.rr.value=nextRR(f.dir.value);if(e.target.name==="dir"||e.target.name==="rr")describe(c,false)};
+ loadBig().then(()=>{if(dlg.open)describe(f.code.value.trim().toUpperCase(),!rt&&!!f.code.value)});
+ if(rt)describe(rt.code,false);
  frm.onsubmit=e=>{e.preventDefault();const c=f.code.value.trim().toUpperCase();if(!rt&&route(c)){toast(c+" already exists");return}
   const rr=+f.rr.value;if(rr%2===0){toast("Route pair must be odd (01, 03…)");return}
   const clash=D.routes.find(x=>x.code!==c&&!x.intl&&x.dir==f.dir.value&&x.rr==rr);if(clash&&!f.intl.value){toast(`MJ${f.dir.value}${String(rr).padStart(2,"0")}x is used by ${clash.code}`);return}
