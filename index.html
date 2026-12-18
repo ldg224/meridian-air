@@ -2,200 +2,345 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Meridian Air Operations</title>
-<meta name="theme-color" content="#0f1f3d">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Meridian Air · Ops</title>
+<meta name="theme-color" content="#14284B">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2314284B'/><path d='M16 6l2.6 6.5 7 .4-5.4 4.5 1.8 6.8L16 20.4l-6 3.8 1.8-6.8-5.4-4.5 7-.4z' fill='white'/></svg>">
 <style>
-:root{--navy:#0f1f3d;--navy2:#1a2f57;--gold:#e8b44c;--bg:#f3f5f9;--card:#fff;--ink:#14213d;--mute:#63708a;--line:#e2e6ee;--ok:#1f9d55;--warn:#d08a00;--sky:#2f6fd6}
+:root{--navy:#14284B;--navy2:#1f3a68;--red:#C0392B;--silver:#B8C2CC;--bg:#eef1f5;--card:#fff;--ink:#14284B;--mute:#5f6b7d;--line:#dde3ea;--ok:#1d8a4e;--amber:#c27c00;--amberbg:#fff3d6;--redbg:#fbe3e0}
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:var(--navy);color:#fff;padding:18px 20px 0}
-.top{display:flex;align-items:center;gap:12px;max-width:1100px;margin:0 auto}
-.logo{width:38px;height:38px;border-radius:50%;background:conic-gradient(var(--gold) 0 25%,#fff 0 50%,var(--gold) 0 75%,#fff 0);display:grid;place-items:center}
-.logo span{width:24px;height:24px;border-radius:50%;background:var(--navy)}
-h1{font-size:20px;margin:0;letter-spacing:.02em}
-.sub{font-size:12px;color:#b9c4dc;text-transform:uppercase;letter-spacing:.12em}
-.clock{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
-.clock b{font-size:22px;display:block}
-.clock small{color:#b9c4dc;font-size:11px}
-nav{max-width:1100px;margin:14px auto 0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
-nav button{background:none;border:0;color:#b9c4dc;font:600 14px inherit;font-family:inherit;padding:10px 14px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
-nav button.on{color:#fff;border-color:var(--gold)}
-main{max-width:1100px;margin:0 auto;padding:20px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
-.stat b{font-size:26px;display:block;font-variant-numeric:tabular-nums}
-.stat span{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:18px}
-.card h2{font-size:15px;margin:0;padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
-.card h2 .tag{margin-left:auto;font-weight:500;color:var(--mute);font-size:12px}
-table{width:100%;border-collapse:collapse}
-th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);padding:9px 12px;background:#f8f9fc;border-bottom:1px solid var(--line)}
-td{padding:10px 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
-tr:last-child td{border-bottom:0}
-.fl{font-weight:700;color:var(--sky)}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:env(safe-area-inset-bottom)}
+header{background:var(--navy);color:#fff;border-bottom:3px solid var(--red);position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;gap:10px;max-width:1100px;margin:0 auto;padding:12px 16px 0}
+.top svg{flex:none}
+h1{font-size:18px;margin:0;letter-spacing:.03em}
+.sub{font-size:11px;color:var(--silver);text-transform:uppercase;letter-spacing:.12em}
+.top .btn{margin-left:auto}
+nav{max-width:1100px;margin:6px auto 0;display:flex;overflow-x:auto;scrollbar-width:none;padding:0 8px}
+nav::-webkit-scrollbar{display:none}
+nav button{background:none;border:0;color:var(--silver);font:600 14px/1 inherit;font-family:inherit;padding:12px 12px 11px;border-bottom:3px solid transparent;margin-bottom:-3px;cursor:pointer;white-space:nowrap}
+nav button.on{color:#fff;border-color:#fff}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.btn{font:600 14px inherit;font-family:inherit;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;background:var(--red);color:#fff;white-space:nowrap}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn.del{background:#fff;color:var(--red);border:1px solid var(--red)}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font:600 13px inherit;font-family:inherit;color:var(--mute);cursor:pointer}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chip b{font-weight:700;margin-left:4px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat b{font-size:24px;display:block;font-variant-numeric:tabular-nums}
+.stat span{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:14px;overflow:hidden}
+.card>h2{font-size:15px;margin:0;padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card>h2 small{font-weight:500;color:var(--mute);font-size:12px}
+.card>h2 .btn{margin-left:auto}
+.rot{padding:10px 14px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:4px 10px;cursor:pointer}
+.rot:last-child{border-bottom:0}
+.rot:hover{background:#f7f9fb}
+.rot.bad{background:var(--redbg);box-shadow:inset 4px 0 var(--red)}
+.rot.warn{box-shadow:inset 4px 0 var(--amber)}
+.legs{display:flex;flex-direction:column;gap:3px;font-variant-numeric:tabular-nums}
+.leg{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.fn{font-weight:700;color:var(--red);min-width:58px}
+.meta{font-size:12px;color:var(--mute)}
+.meta .w{color:var(--amber);font-weight:700}
+.meta .x{color:var(--red);font-weight:700}
+.right{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}
-.p-sched{background:#eef2f8;color:var(--mute)}
-.p-board{background:#fff4dc;color:var(--warn)}
-.p-air{background:#e3eeff;color:var(--sky)}
-.p-land{background:#e2f5ea;color:var(--ok)}
-.filters{display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.filters input,.filters select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:#fff}
-.filters input{flex:1;min-width:140px}
-.tl{padding:14px 16px}
-.tlrow{display:flex;align-items:center;gap:10px;margin:8px 0}
-.tlrow .reg{width:70px;font-weight:700;font-size:13px}
-.track{position:relative;flex:1;height:26px;background:#f3f5f9;border-radius:6px}
-.blk{position:absolute;top:3px;bottom:3px;border-radius:4px;background:var(--navy2);color:#fff;font-size:10px;display:grid;place-items:center;overflow:hidden;white-space:nowrap}
-.blk.back{background:#4a6aa3}
-.now{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--gold)}
-.hrs{display:flex;justify-content:space-between;margin-left:80px;font-size:10px;color:var(--mute)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.grid .stat h3{margin:0 0 4px;font-size:17px}
-.seat{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:10px 0 6px}
-.seat i{display:block}
-.leg{font-size:12px;color:var(--mute)}
-.compass{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:300px;margin:16px auto}
-.compass div{aspect-ratio:1;background:#f3f5f9;border-radius:8px;display:grid;place-items:center;text-align:center;font-size:11px;color:var(--mute)}
-.compass div b{display:block;font-size:22px;color:var(--ink)}
-.compass .c{background:var(--navy);color:#fff}
-.compass .used{background:#fff4dc}
-.note{padding:14px 16px;color:var(--mute);font-size:13px}
+.s-Active{background:#e1f3e8;color:var(--ok)}.s-Planned{background:#e6ecf5;color:var(--navy2)}.s-Suspended{background:#eceef1;color:var(--mute)}
+.gap{padding:4px 14px;font-size:12px;color:var(--mute);background:#f7f9fb;border-bottom:1px solid var(--line)}
+.gap.w{color:var(--amber);background:var(--amberbg)}
+.gap.x{color:var(--red);background:var(--redbg);font-weight:600}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);padding:8px 12px;background:#f7f9fb;border-bottom:1px solid var(--line)}
+td{padding:9px 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+.empty{padding:18px 14px;color:var(--mute)}
+.tl{padding:12px 14px}
+.tlrow{display:flex;align-items:center;gap:8px;margin:7px 0}
+.tlrow .reg{width:64px;font-weight:700;font-size:12px}
+.track{position:relative;flex:1;height:24px;background:#f1f4f7;border-radius:5px}
+.blk{position:absolute;top:3px;bottom:3px;border-radius:3px;background:var(--navy);color:#fff;font-size:10px;display:grid;place-items:center;overflow:hidden}
+.blk.b{background:#4d6a99}.blk.x{background:var(--red)}
+.hrs{display:flex;justify-content:space-between;margin-left:72px;font-size:10px;color:var(--mute)}
+.notes{padding:12px 14px;color:var(--mute);font-size:13px}
+.notes p{margin:0 0 8px}
+dialog{border:0;border-radius:14px;padding:0;width:min(520px,94vw);max-height:90vh;color:var(--ink)}
+dialog::backdrop{background:rgba(10,20,40,.5)}
+dialog form{padding:16px}
+dialog h3{margin:0 0 12px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:flex;flex-direction:column;font-size:12px;font-weight:600;color:var(--mute);gap:4px}
+label.full{grid-column:1/-1}
+input,select,textarea{font:16px inherit;font-family:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:100%}
+.calc{grid-column:1/-1;background:#f4f6f9;border-radius:8px;padding:8px 10px;font-size:13px;font-variant-numeric:tabular-nums}
+.acts{display:flex;gap:8px;margin-top:14px}
+.acts .sp{flex:1}
+.hint{font-size:12px;color:var(--mute);font-weight:400}
 [hidden]{display:none!important}
-footer{text-align:center;color:var(--mute);font-size:12px;padding:20px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;z-index:20}
 @media(max-width:700px){
  .stats{grid-template-columns:repeat(2,1fr)}
- main{padding:12px}
- h1{font-size:17px}
- .clock b{font-size:18px}
- .hide-m{display:none}
+ main{padding:10px}
+ .hm{display:none}
  td,th{padding:8px}
- table{font-size:14px}
+ .fg{grid-template-columns:1fr 1fr}
 }
 </style>
 </head>
 <body>
 <header>
  <div class="top">
-  <div class="logo"><span></span></div>
-  <div><h1>Meridian Air</h1><div class="sub">Operations Desk · DEN hub</div></div>
-  <div class="clock"><b id="clk">--:--</b><small>Denver time</small></div>
+  <svg width="34" height="34" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#1f3a68"/><path d="M16 6l2.6 6.5 7 .4-5.4 4.5 1.8 6.8L16 20.4l-6 3.8 1.8-6.8-5.4-4.5 7-.4z" fill="#fff"/><rect y="28" width="32" height="2" fill="#C0392B"/></svg>
+  <div><h1>MERIDIAN AIR</h1><div class="sub">MJ · Ops desk · DEN</div></div>
+  <button class="btn" id="addRot">+ Rotation</button>
  </div>
  <nav id="nav">
-  <button data-v="board" class="on">Departures</button>
-  <button data-v="sched">Schedule</button>
+  <button data-v="rots" class="on">Rotations</button>
+  <button data-v="board">Departures</button>
   <button data-v="fleet">Fleet</button>
   <button data-v="routes">Routes</button>
-  <button data-v="num">Numbering</button>
+  <button data-v="data">Numbers &amp; data</button>
  </nav>
 </header>
 <main>
- <section id="v-board">
+ <section id="v-rots">
+  <div class="bar" id="filt"></div>
   <div class="stats" id="stats"></div>
-  <div class="card"><h2>Today's board<span class="tag" id="boardTag"></span></h2>
-   <table><thead><tr><th>Flight</th><th>Route</th><th>Dep</th><th class="hide-m">Arr</th><th class="hide-m">Aircraft</th><th>Status</th></tr></thead><tbody id="board"></tbody></table>
-  </div>
-  <div class="card"><h2>Aircraft rotations</h2><div class="tl" id="tl"></div></div>
+  <div id="rotList"></div>
  </section>
-
- <section id="v-sched" hidden>
-  <div class="card"><h2>Flight schedule<span class="tag" id="schedTag"></span></h2>
-   <div class="filters">
-    <input id="q" placeholder="Search flight, airport or aircraft">
-    <select id="fDir"><option value="">All directions</option></select>
-    <select id="fAc"><option value="">All aircraft</option></select>
-   </div>
-   <table><thead><tr><th>Flight</th><th>From</th><th>To</th><th>Dep</th><th>Arr</th><th class="hide-m">Aircraft</th><th class="hide-m">Days</th><th class="hide-m">Direction</th></tr></thead><tbody id="sched"></tbody></table>
+ <section id="v-board" hidden>
+  <div class="card"><h2>Departures <small>local times, sorted by Denver clock</small></h2>
+   <table><thead><tr><th>Dep</th><th>Flight</th><th>Route</th><th class="hm">Arr</th><th class="hm">Block</th><th>Aircraft</th></tr></thead><tbody id="board"></tbody></table>
   </div>
+  <div class="card"><h2>Day at a glance <small>Denver time</small></h2><div class="tl" id="tl"></div></div>
  </section>
-
  <section id="v-fleet" hidden>
   <div class="stats" id="fstats"></div>
-  <div class="grid" id="fleet"></div>
+  <div class="card"><h2>Fleet<button class="btn sm" id="addAc">+ Aircraft</button></h2>
+   <table><thead><tr><th>Reg</th><th class="hm">Type</th><th>Seats</th><th>Flts/day</th><th class="hm">First dep</th><th class="hm">Last arr</th><th>Block h</th><th class="hm">Status</th></tr></thead><tbody id="fleet"></tbody></table>
+  </div>
  </section>
-
  <section id="v-routes" hidden>
-  <div class="card"><h2>Route network from Denver</h2>
-   <table><thead><tr><th>Destination</th><th>Airport</th><th>Direction</th><th class="hide-m">Outbound</th><th class="hide-m">Return</th><th>Daily</th></tr></thead><tbody id="routes"></tbody></table>
+  <div class="card"><h2>Routes from DEN<button class="btn sm" id="addRt">+ Route</button></h2>
+   <table><thead><tr><th>Dest</th><th class="hm">Name</th><th>Dir</th><th>Block</th><th class="hm">TZ vs DEN</th><th>Daily</th></tr></thead><tbody id="routes"></tbody></table>
   </div>
  </section>
-
- <section id="v-num" hidden>
-  <div class="card"><h2>How flight numbers work</h2>
-   <div class="note">Every flight is <b>MJ</b> + 4 digits. The first digit is the compass direction of the destination from Denver. Outbound blocks end <b>01x</b>, returns <b>02x</b> (e.g. MJ3011 DEN→ORD, MJ3021 ORD→DEN). All aircraft are registered <b>N1xxMJ</b>.</div>
-   <div class="compass" id="compass"></div>
-   <table><thead><tr><th>Digit</th><th>Direction</th><th>Example cities</th></tr></thead><tbody id="num"></tbody></table>
-  </div>
+ <section id="v-data" hidden>
+  <div class="card"><h2>Flight numbers</h2><div class="notes">
+   <p><b>MJ1–MJ9</b> flagship long-haul · <b>MJ11–MJ99</b> other international.</p>
+   <p><b>Domestic: MJ + D + RR + F.</b> D = compass direction of the destination from Denver (1 N, 2 NE, 3 E, 4 SE, 5 S, 6 SW, 7 W, 8 NW). RR = route pair, odd out of DEN and even back (01/02, 03/04…). F = which departure of the day on that route, in time order.</p>
+   <p>Example: MJ4011 = 1st DEN→DFW, MJ4012 = 2nd, MJ4021 = 1st DFW→DEN. Numbers are worked out automatically from your rotations (suspended rotations don't take a number).</p>
+   <p><b>Registrations:</b> N1xxMJ for 737 MAX 8s in delivery order; a new type starts a new hundred (N201MJ).</p>
+  </div></div>
+  <div class="card"><h2>Backup</h2><div class="notes">
+   <p>Everything is saved in this browser only. Export a backup to move it to another device, then import it there.</p>
+   <div class="bar"><button class="btn" id="exp">Export backup</button><label class="btn ghost" style="flex-direction:row;font-size:14px;color:var(--navy)">Import backup<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="btn del" id="reset">Reset to starting schedule</button></div>
+  </div></div>
  </section>
 </main>
-<footer>Meridian Air is a virtual airline. Not a real carrier.</footer>
+
+<dialog id="dlg"><form method="dialog" id="frm"></form></dialog>
 
 <script>
-const FLIGHTS=[
-["MJ3011","N101MJ","DEN","ORD","06:00","09:05","East"],
-["MJ3021","N101MJ","ORD","DEN","09:50","11:00","East"],
-["MJ3012","N101MJ","DEN","ORD","12:00","15:05","East"],
-["MJ3022","N101MJ","ORD","DEN","15:50","17:00","East"],
-["MJ3013","N101MJ","DEN","ORD","18:00","21:00","East"],
-["MJ3023","N101MJ","ORD","DEN","21:45","22:55","East"],
-["MJ4011","N103MJ","DEN","DFW","06:00","08:30","Southeast"],
-["MJ4021","N103MJ","DFW","DEN","09:15","10:00","Southeast"],
-["MJ4012","N103MJ","DEN","DFW","11:00","13:30","Southeast"],
-["MJ4022","N103MJ","DFW","DEN","14:15","15:00","Southeast"],
-["MJ4013","N103MJ","DEN","DFW","16:00","18:30","Southeast"],
-["MJ4023","N103MJ","DFW","DEN","19:15","20:00","Southeast"],
-["MJ6011","N102MJ","DEN","LAX","06:15","07:15","Southwest"],
-["MJ6021","N102MJ","LAX","DEN","08:00","11:00","Southwest"],
-["MJ6012","N102MJ","DEN","LAX","12:00","13:00","Southwest"],
-["MJ6022","N102MJ","LAX","DEN","13:45","16:45","Southwest"],
-["MJ6013","N102MJ","DEN","LAX","18:00","19:10","Southwest"],
-["MJ6023","N102MJ","LAX","DEN","19:55","22:55","Southwest"]
-].map(f=>({no:f[0],ac:f[1],from:f[2],to:f[3],dep:f[4],arr:f[5],dir:f[6],days:"Daily",status:"Active"}));
-const FLEET=[["N101MJ","737 MAX 8",12,24,132,"In service","DEN"],["N102MJ","737 MAX 8",12,24,132,"In service","DEN"],["N103MJ","737 MAX 8",12,24,132,"In service","DEN"]];
-const ROUTES=[["Chicago O'Hare","ORD",3,"East","MJ301x","MJ302x",3],["Dallas/Fort Worth","DFW",4,"Southeast","MJ401x","MJ402x",3],["Los Angeles","LAX",6,"Southwest","MJ601x","MJ602x",3]];
-const NUM=[[1,"North","Few US cities; Canada and Mexico later"],[2,"Northeast","Minneapolis"],[3,"East","Chicago, Detroit, Toronto, New York, Boston, Atlanta"],[4,"Southeast","Dallas, Houston, New Orleans, Orlando, Miami"],[5,"South","Albuquerque, Mexico City"],[6,"Southwest","Phoenix, San Diego, Los Angeles"],[7,"West","Las Vegas, Salt Lake City, San Francisco"],[8,"Northwest","Seattle, Portland, Billings, Calgary, Anchorage"]];
-// Times are local; offset of each airport from Denver (hours) to put everything on a Denver clock.
-const OFF={DEN:0,ORD:1,DFW:1,LAX:-1};
+/* ---------- reference data ---------- */
+// code: [name, lat, lon, standard-time UTC offset]
+const AIRPORTS={DEN:["Denver",39.86,-104.67,-7],ORD:["Chicago O'Hare",41.98,-87.90,-6],MDW:["Chicago Midway",41.79,-87.75,-6],DFW:["Dallas/Fort Worth",32.90,-97.04,-6],LAX:["Los Angeles",33.94,-118.41,-8],MSP:["Minneapolis",44.88,-93.22,-6],DTW:["Detroit",42.21,-83.35,-5],YYZ:["Toronto",43.68,-79.63,-5],JFK:["New York JFK",40.64,-73.78,-5],LGA:["New York LaGuardia",40.78,-73.87,-5],EWR:["Newark",40.69,-74.17,-5],BOS:["Boston",42.36,-71.01,-5],ATL:["Atlanta",33.64,-84.43,-5],IAD:["Washington Dulles",38.95,-77.46,-5],PHL:["Philadelphia",39.87,-75.24,-5],CLT:["Charlotte",35.21,-80.94,-5],IAH:["Houston",29.99,-95.34,-6],MSY:["New Orleans",29.99,-90.26,-6],MCO:["Orlando",28.43,-81.31,-5],MIA:["Miami",25.79,-80.29,-5],TPA:["Tampa",27.98,-82.53,-5],AUS:["Austin",30.19,-97.67,-6],ABQ:["Albuquerque",35.04,-106.61,-7],MEX:["Mexico City",19.44,-99.07,-6],PHX:["Phoenix",33.43,-112.01,-7],SAN:["San Diego",32.73,-117.19,-8],LAS:["Las Vegas",36.08,-115.15,-8],SLC:["Salt Lake City",40.79,-111.98,-7],SFO:["San Francisco",37.62,-122.38,-8],SEA:["Seattle",47.45,-122.31,-8],PDX:["Portland",45.59,-122.60,-8],BIL:["Billings",45.81,-108.54,-7],YYC:["Calgary",51.13,-114.01,-7],ANC:["Anchorage",61.17,-149.99,-9],HNL:["Honolulu",21.32,-157.92,-10],STL:["St. Louis",38.75,-90.37,-6],MCI:["Kansas City",39.30,-94.71,-6],BNA:["Nashville",36.12,-86.68,-6],OMA:["Omaha",41.30,-95.89,-6],BOI:["Boise",43.56,-116.22,-7],YVR:["Vancouver",49.19,-123.18,-8]};
+const DIRS=["","N","NE","E","SE","S","SW","W","NW"];
+function bearing(a,b){const r=Math.PI/180,[,la1,lo1]=AIRPORTS[a],[,la2,lo2]=AIRPORTS[b];const y=Math.sin((lo2-lo1)*r)*Math.cos(la2*r),x=Math.cos(la1*r)*Math.sin(la2*r)-Math.sin(la1*r)*Math.cos(la2*r)*Math.cos((lo2-lo1)*r);return(Math.atan2(y,x)/r+360)%360}
+const dirDigit=b=>Math.floor(((b+22.5)%360)/45)+1;
+function distKm(a,b){const r=Math.PI/180,[,la1,lo1]=AIRPORTS[a],[,la2,lo2]=AIRPORTS[b];const h=Math.sin((la2-la1)*r/2)**2+Math.cos(la1*r)*Math.cos(la2*r)*Math.sin((lo2-lo1)*r/2)**2;return 12742*Math.asin(Math.sqrt(h))}
+
+/* ---------- seed ---------- */
+const SEED=()=>({
+ aircraft:["N101MJ","N102MJ","N103MJ"].map(r=>({reg:r,type:"737 MAX 8",biz:12,prem:24,eco:132,base:"DEN",status:"In service"})),
+ routes:[{code:"ORD",name:"Chicago O'Hare",dir:3,rr:1,off:1},{code:"DFW",name:"Dallas/Fort Worth",dir:4,rr:1,off:1},{code:"LAX",name:"Los Angeles",dir:6,rr:1,off:-1}],
+ rotations:[
+  ["N101MJ","ORD","06:00","09:05","09:50","11:00"],["N101MJ","ORD","12:00","15:05","15:50","17:00"],["N101MJ","ORD","18:00","21:00","21:45","22:55"],
+  ["N102MJ","LAX","06:15","07:15","08:00","11:00"],["N102MJ","LAX","12:00","13:00","13:45","16:45"],["N102MJ","LAX","18:00","19:10","19:55","22:55"],
+  ["N103MJ","DFW","06:00","08:30","09:15","10:00"],["N103MJ","DFW","11:00","13:30","14:15","15:00"],["N103MJ","DFW","16:00","18:30","19:15","20:00"]
+ ].map((r,i)=>({id:"r"+(i+1),ac:r[0],dest:r[1],t:[r[2],r[3],r[4],r[5]],status:"Active",notes:""}))
+});
+const KEY="meridian-ops-v1";
+let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!D||!D.rotations)D=SEED();
+const save=()=>localStorage.setItem(KEY,JSON.stringify(D));
+
+/* ---------- time helpers ---------- */
 const $=s=>document.querySelector(s);
-const mins=t=>{const[h,m]=t.split(":").map(Number);return h*60+m};
-const pad=t=>t.padStart(5,"0");
-const denDep=f=>mins(f.dep)-OFF[f.from]*60, denArr=f=>mins(f.arr)-OFF[f.to]*60;
-function denverNow(){const p=new Intl.DateTimeFormat("en-GB",{timeZone:"America/Denver",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date());const h=+p.find(x=>x.type==="hour").value%24,m=+p.find(x=>x.type==="minute").value;return h*60+m}
-function status(f,n){const d=denDep(f),a=denArr(f);if(n>=a)return["Landed","p-land"];if(n>=d)return["Airborne","p-air"];if(n>=d-40)return["Boarding","p-board"];return["Scheduled","p-sched"]}
-const fmt=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const m=t=>{if(!t)return NaN;const[h,mm]=t.split(":").map(Number);return h*60+mm};
+const hm=x=>{x=((Math.round(x)%1440)+1440)%1440;return String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0")};
+const dur=x=>isNaN(x)?"–":`${Math.floor(x/60)}h${String(Math.round(x%60)).padStart(2,"0")}`;
+const route=c=>D.routes.find(r=>r.code===c);
+const ac=r=>D.aircraft.find(a=>a.reg===r);
+// Put a rotation on a continuous Denver clock: [depDEN, arrDest, depDest, arrDEN] in DEN minutes
+function den(rot){const off=(route(rot.dest)?.off||0)*60;const raw=[m(rot.t[0]),m(rot.t[1])-off,m(rot.t[2])-off,m(rot.t[3])];for(let i=1;i<4;i++)while(raw[i]<raw[i-1])raw[i]+=1440;return raw}
+function calc(rot){const d=den(rot);return{d,blkOut:d[1]-d[0],turn:d[2]-d[1],blkBack:d[3]-d[2]}}
+const live=r=>r.status!=="Suspended";
 
-function renderBoard(){
- const n=denverNow();$("#clk").textContent=fmt(n);
- const list=[...FLIGHTS].sort((a,b)=>denDep(a)-denDep(b));
- const c={Scheduled:0,Boarding:0,Airborne:0,Landed:0};
- $("#board").innerHTML=list.map(f=>{const[s,k]=status(f,n);c[s]++;return`<tr><td class="fl">${f.no}</td><td>${f.from} → ${f.to}</td><td>${pad(f.dep)}</td><td class="hide-m">${pad(f.arr)}</td><td class="hide-m">${f.ac}</td><td><span class="pill ${k}">${s}</span></td></tr>`}).join("");
- $("#stats").innerHTML=[["Flights today",FLIGHTS.length],["Airborne now",c.Airborne],["Boarding",c.Boarding],["Completed",c.Landed]].map(([l,v])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
- $("#boardTag").textContent="Local times · status vs Denver clock";
- // timeline 05:00-24:00 Denver
- const S=300,E=1440,pct=m=>((m-S)/(E-S)*100);
- $("#tl").innerHTML=FLEET.map(([r])=>`<div class="tlrow"><div class="reg">${r}</div><div class="track">${FLIGHTS.filter(f=>f.ac===r).map(f=>`<div class="blk ${f.from==="DEN"?"":"back"}" style="left:${pct(denDep(f))}%;width:${pct(denArr(f))-pct(denDep(f))}%" title="${f.no} ${f.from}-${f.to}">${f.no.slice(2)}</div>`).join("")}${n>=S?`<div class="now" style="left:${pct(n)}%"></div>`:""}</div></div>`).join("")+`<div class="hrs"><span>05</span><span>09</span><span>13</span><span>17</span><span>21</span><span>24</span></div>`;
+/* ---------- derived: numbers, ground times, conflicts ---------- */
+function derive(){
+ const info={};
+ D.rotations.forEach(r=>info[r.id]={...calc(r),out:"",back:"",ground:null,clash:false,warn:[]});
+ for(const rt of D.routes){
+  const rs=D.rotations.filter(r=>r.dest===rt.code&&live(r));
+  const pre=rt.intl?"MJ"+rt.intl:null;
+  [...rs].sort((a,b)=>info[a.id].d[0]-info[b.id].d[0]).forEach((r,i)=>info[r.id].out=pre||`MJ${rt.dir}${String(rt.rr).padStart(2,"0")}${i+1}`);
+  [...rs].sort((a,b)=>info[a.id].d[2]-info[b.id].d[2]).forEach((r,i)=>info[r.id].back=pre||`MJ${rt.dir}${String(rt.rr+1).padStart(2,"0")}${i+1}`);
+ }
+ for(const a of D.aircraft){
+  const rs=D.rotations.filter(r=>r.ac===a.reg&&live(r)).sort((x,y)=>info[x.id].d[0]-info[y.id].d[0]);
+  rs.forEach((r,i)=>{const n=rs[i+1];if(n){const g=info[n.id].d[0]-info[r.id].d[3];info[r.id].ground=g;if(g<0){info[r.id].clash=info[n.id].clash=true}}});
+ }
+ D.rotations.forEach(r=>{const x=info[r.id];if(x.turn<40)x.warn.push("turn");if(x.ground!=null&&x.ground>=0&&x.ground<40)x.warn.push("ground");if([x.blkOut,x.blkBack].some(v=>isNaN(v)))x.warn.push("times")});
+ return info;
 }
-function renderSched(){
- const q=$("#q").value.toLowerCase(),d=$("#fDir").value,a=$("#fAc").value;
- const rows=FLIGHTS.filter(f=>(!d||f.dir===d)&&(!a||f.ac===a)&&(!q||Object.values(f).join(" ").toLowerCase().includes(q)));
- $("#sched").innerHTML=rows.map(f=>`<tr><td class="fl">${f.no}</td><td>${f.from}</td><td>${f.to}</td><td>${pad(f.dep)}</td><td>${pad(f.arr)}</td><td class="hide-m">${f.ac}</td><td class="hide-m">${f.days}</td><td class="hide-m">${f.dir}</td></tr>`).join("")||`<tr><td colspan="8" class="note">No flights match.</td></tr>`;
- $("#schedTag").textContent=rows.length+" of "+FLIGHTS.length+" flights";
+
+/* ---------- render ---------- */
+let filter="Active+Planned";
+function render(){
+ const I=derive();
+ // filter chips
+ const cnt=s=>D.rotations.filter(r=>r.status===s).length;
+ const F=[["Active+Planned","Active + planned",cnt("Active")+cnt("Planned")],["Active","Active",cnt("Active")],["Planned","Planned",cnt("Planned")],["Suspended","Suspended",cnt("Suspended")],["All","All",D.rotations.length]];
+ $("#filt").innerHTML=F.map(([k,l,n])=>`<button class="chip ${filter===k?"on":""}" data-f="${k}">${l}<b>${n}</b></button>`).join("");
+ const shown=r=>filter==="All"||(filter==="Active+Planned"?live(r):r.status===filter);
+ const act=D.rotations.filter(r=>r.status==="Active");
+ const clashes=D.rotations.filter(r=>live(r)&&I[r.id].clash).length, warns=D.rotations.filter(r=>live(r)&&I[r.id].warn.length).length;
+ $("#stats").innerHTML=[["Flights / day",act.length*2],["Rotations",act.length],["Double-booked",clashes],["Tight turns",warns]].map(([l,v],i)=>`<div class="stat"><b style="${i==2&&v?"color:var(--red)":i==3&&v?"color:var(--amber)":""}">${v}</b><span>${l}</span></div>`).join("");
+ // grouped by aircraft
+ $("#rotList").innerHTML=D.aircraft.map(a=>{
+  const rs=D.rotations.filter(r=>r.ac===a.reg&&shown(r)).sort((x,y)=>I[x.id].d[0]-I[y.id].d[0]);
+  const body=rs.map((r,i)=>{const x=I[r.id],rt=route(r.dest),off=rt?.off||0;
+   const cls=x.clash?"bad":x.warn.length?"warn":"";
+   let gap="";
+   if(live(r)){const nxt=rs.slice(i+1).find(live);if(x.ground==null)gap=`<div class="gap">Last flight · overnight at DEN</div>`;else if(x.ground<0)gap=`<div class="gap x">Double-booked: overlaps next rotation by ${dur(-x.ground)}</div>`;else gap=`<div class="gap ${x.ground<40?"w":""}">Ground at DEN ${dur(x.ground)}</div>`}
+   return`<div class="rot ${cls}" data-id="${r.id}"><div class="legs">
+     <div class="leg"><span class="fn">${live(r)?x.out:"—"}</span><span>DEN ${r.t[0]} → ${esc(r.dest)} ${r.t[1]}</span><span class="meta">${dur(x.blkOut)}</span></div>
+     <div class="leg"><span class="fn">${live(r)?x.back:"—"}</span><span>${esc(r.dest)} ${r.t[2]} → DEN ${r.t[3]}</span><span class="meta">${dur(x.blkBack)}</span></div>
+     <div class="meta">Turn at ${esc(r.dest)} <span class="${x.turn<40?"w":""}">${dur(x.turn)}</span>${off?` · ${esc(r.dest)} is ${off>0?"+":""}${off}h vs DEN`:""}${r.notes?" · "+esc(r.notes):""}</div>
+    </div><div class="right"><span class="pill s-${r.status}">${r.status}</span></div></div>${gap}`}).join("");
+  const blk=rs.filter(r=>r.status==="Active").reduce((s,r)=>s+I[r.id].blkOut+I[r.id].blkBack,0);
+  return`<div class="card"><h2>${a.reg} <small>${esc(a.type)} · ${rs.length} rotation${rs.length==1?"":"s"} · ${dur(blk)} block</small><button class="btn sm ghost" data-add="${a.reg}">+ Add</button></h2>${body||`<div class="empty">No rotations ${filter==="All"?"":"in this filter"}.</div>`}</div>`}).join("");
+ // board
+ const legs=[];D.rotations.filter(live).forEach(r=>{const x=I[r.id];legs.push({k:x.d[0],fn:x.out,from:"DEN",to:r.dest,dep:r.t[0],arr:r.t[1],b:x.blkOut,ac:r.ac,st:r.status});legs.push({k:x.d[2],fn:x.back,from:r.dest,to:"DEN",dep:r.t[2],arr:r.t[3],b:x.blkBack,ac:r.ac,st:r.status})});
+ legs.sort((a,b)=>a.k-b.k);
+ $("#board").innerHTML=legs.map(l=>`<tr><td><b>${l.dep}</b></td><td class="fn">${l.fn}${l.st==="Planned"?' <span class="pill s-Planned">Plan</span>':""}</td><td>${esc(l.from)} → ${esc(l.to)}</td><td class="hm">${l.arr}</td><td class="hm">${dur(l.b)}</td><td>${l.ac}</td></tr>`).join("")||`<tr><td colspan="6" class="empty">No flights yet.</td></tr>`;
+ const S=300,E=1500,p=v=>Math.max(0,Math.min(100,(v-S)/(E-S)*100));
+ $("#tl").innerHTML=D.aircraft.map(a=>`<div class="tlrow"><div class="reg">${a.reg}</div><div class="track">${D.rotations.filter(r=>r.ac===a.reg&&live(r)).map(r=>{const x=I[r.id];return`<div class="blk ${x.clash?"x":""}" style="left:${p(x.d[0])}%;width:${p(x.d[1])-p(x.d[0])}%">${esc(r.dest)}</div><div class="blk b ${x.clash?"x":""}" style="left:${p(x.d[2])}%;width:${p(x.d[3])-p(x.d[2])}%"></div>`}).join("")}</div></div>`).join("")+`<div class="hrs"><span>05</span><span>09</span><span>13</span><span>17</span><span>21</span><span>01</span></div>`;
+ // fleet
+ let seats=0,fl=0;
+ $("#fleet").innerHTML=D.aircraft.map(a=>{const rs=D.rotations.filter(r=>r.ac===a.reg&&r.status==="Active");const s=+a.biz+ +a.prem+ +a.eco;seats+=s;fl+=rs.length*2;
+  const ds=rs.map(r=>I[r.id].d);const first=ds.length?Math.min(...ds.map(d=>d[0])):null,last=ds.length?Math.max(...ds.map(d=>d[3])):null;const blk=rs.reduce((t,r)=>t+I[r.id].blkOut+I[r.id].blkBack,0);
+  return`<tr data-ac="${a.reg}" style="cursor:pointer"><td><b>${a.reg}</b></td><td class="hm">${esc(a.type)}</td><td>${s} <span class="meta">${a.biz}/${a.prem}/${a.eco}</span></td><td>${rs.length*2}</td><td class="hm">${first==null?"–":hm(first)}</td><td class="hm">${last==null?"–":hm(last)}</td><td>${dur(blk)}</td><td class="hm">${esc(a.status)}</td></tr>`}).join("");
+ $("#fstats").innerHTML=[["Aircraft",D.aircraft.length],["Seats",seats],["Flights / day",fl],["Hub","DEN"]].map(([l,v])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+ // routes
+ $("#routes").innerHTML=D.routes.map(rt=>{const rs=D.rotations.filter(r=>r.dest===rt.code&&r.status==="Active");const t=typBlocks(rt.code);
+  return`<tr data-rt="${rt.code}" style="cursor:pointer"><td><b>${esc(rt.code)}</b></td><td class="hm">${esc(rt.name)}</td><td>${rt.intl?"Intl MJ"+rt.intl:`${rt.dir} ${DIRS[rt.dir]} · MJ${rt.dir}${String(rt.rr).padStart(2,"0")}x/${String(rt.rr+1).padStart(2,"0")}x`}</td><td>${dur(t[0])} / ${dur(t[1])}</td><td class="hm">${rt.off>0?"+":""}${rt.off}h</td><td>${rs.length}×</td></tr>`}).join("")||`<tr><td colspan="6" class="empty">No routes yet.</td></tr>`;
 }
-[...new Set(FLIGHTS.map(f=>f.dir))].forEach(x=>$("#fDir").add(new Option(x,x)));
-FLEET.forEach(f=>$("#fAc").add(new Option(f[0],f[0])));
-["q","fDir","fAc"].forEach(id=>$("#"+id).addEventListener("input",renderSched));
+// typical [out block, back block] for a route from existing rotations, else from distance
+function typBlocks(code){const rs=D.rotations.filter(r=>r.dest===code);if(rs.length){const c=rs.map(calc);const med=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)];return[med(c.map(x=>x.blkOut)),med(c.map(x=>x.blkBack))]}
+ if(AIRPORTS[code]){const b=Math.round((distKm("DEN",code)/780*60+30)/5)*5;return[b,b]}return[120,120]}
 
-const seats=FLEET.reduce((s,f)=>s+f[2]+f[3]+f[4],0);
-$("#fstats").innerHTML=[["Aircraft",FLEET.length],["Total seats",seats],["Flights / day",FLIGHTS.length],["Base","DEN"]].map(([l,v])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
-$("#fleet").innerHTML=FLEET.map(([r,t,b,p,e,s,base])=>{const tot=b+p+e,fl=FLIGHTS.filter(f=>f.ac===r);return`<div class="stat"><h3>${r}</h3><div class="leg">${t} · ${s} · ${base}</div><div class="seat"><i style="width:${b/tot*100}%;background:var(--navy)"></i><i style="width:${p/tot*100}%;background:var(--gold)"></i><i style="width:${e/tot*100}%;background:#9fb3d9"></i></div><div class="leg">${b} Business · ${p} Premium · ${e} Economy = <b>${tot}</b></div><div class="leg" style="margin-top:8px">${fl.length} flights · DEN ⇄ ${fl[0].to==="DEN"?fl[0].from:fl[0].to}</div></div>`}).join("");
-$("#routes").innerHTML=ROUTES.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]} · ${r[3]}</td><td class="hide-m">${r[4]}</td><td class="hide-m">${r[5]}</td><td>${r[6]}×</td></tr>`).join("");
-$("#num").innerHTML=NUM.map(r=>`<tr><td class="fl">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("");
-const used=new Set(ROUTES.map(r=>r[2]));
-const pos=[8,1,2,7,0,3,6,5,4];
-$("#compass").innerHTML=pos.map(d=>d===0?`<div class="c"><b>DEN</b>hub</div>`:`<div class="${used.has(d)?"used":""}"><b>${d}</b>${NUM[d-1][1]}</div>`).join("");
+/* ---------- dialogs ---------- */
+const dlg=$("#dlg"),frm=$("#frm");
+function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2200)}
+function opts(list,sel){return list.map(([v,l])=>`<option value="${esc(v)}" ${v==sel?"selected":""}>${esc(l)}</option>`).join("")}
 
-$("#nav").addEventListener("click",e=>{const v=e.target.dataset.v;if(!v)return;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b===e.target));document.querySelectorAll("main section").forEach(s=>s.hidden=s.id!=="v-"+v)});
-renderBoard();renderSched();setInterval(renderBoard,30000);
+function rotDialog(id,presetAc){
+ const r=id?D.rotations.find(x=>x.id===id):null;
+ const acReg=r?r.ac:presetAc||D.aircraft[0]?.reg, dest=r?r.dest:D.routes[0]?.code;
+ if(!D.routes.length){toast("Add a route first");return}
+ frm.innerHTML=`<h3>${r?"Edit":"New"} rotation</h3><div class="fg">
+  <label>Aircraft<select name="ac">${opts(D.aircraft.map(a=>[a.reg,a.reg]),acReg)}</select></label>
+  <label>Destination<select name="dest">${opts(D.routes.map(x=>[x.code,x.code+" · "+x.name]),dest)}</select></label>
+  <label>Dep DEN<input type="time" name="t0" required></label>
+  <label>Arr <span class="dn"></span> (local)<input type="time" name="t1" required></label>
+  <label>Dep <span class="dn"></span> (local)<input type="time" name="t2" required></label>
+  <label>Arr DEN<input type="time" name="t3" required></label>
+  <div class="calc" id="cc"></div>
+  <label>Status<select name="status">${opts([["Active","Active"],["Planned","Planned"],["Suspended","Suspended"]],r?r.status:"Active")}</select></label>
+  <label>Notes<input name="notes" value="${esc(r?.notes)}"></label>
+ </div><div class="acts">${r?'<button type="button" class="btn del" id="delB">Delete</button>':""}<span class="sp"></span><button type="button" class="btn ghost" id="canB">Cancel</button><button class="btn" value="ok">Save</button></div>`;
+ const f=frm.elements;
+ const fill=()=>{ // smart prefill from aircraft's last arrival + 60 and the route's typical blocks
+  const rs=D.rotations.filter(x=>x.ac===f.ac.value&&live(x)&&x.id!==id);const last=rs.length?Math.max(...rs.map(x=>den(x)[3])):300;
+  const dep=Math.ceil((last+60)/5)*5,off=(route(f.dest.value)?.off||0)*60,[bo,bb]=typBlocks(f.dest.value),turn=45;
+  f.t0.value=hm(dep);f.t1.value=hm(dep+bo+off);f.t2.value=hm(dep+bo+turn+off);f.t3.value=hm(dep+bo+turn+bb)};
+ const upd=()=>{frm.querySelectorAll(".dn").forEach(e=>e.textContent=f.dest.value);const x=calc({dest:f.dest.value,t:[f.t0.value,f.t1.value,f.t2.value,f.t3.value]});
+  $("#cc").innerHTML=`Out block <b>${dur(x.blkOut)}</b> · Turn <b style="${x.turn<40?"color:var(--amber)":""}">${dur(x.turn)}</b> · Back block <b>${dur(x.blkBack)}</b>${x.turn<40?' · <span style="color:var(--amber)">turn under 40 min</span>':""}`};
+ if(r){[0,1,2,3].forEach(i=>f["t"+i].value=r.t[i])}else fill();
+ upd();
+ frm.oninput=e=>{if(!r&&(e.target.name==="ac"||e.target.name==="dest"))fill();upd()};
+ frm.onsubmit=e=>{e.preventDefault();const o={ac:f.ac.value,dest:f.dest.value,t:[0,1,2,3].map(i=>f["t"+i].value),status:f.status.value,notes:f.notes.value.trim()};
+  if(r)Object.assign(r,o);else D.rotations.push({id:"r"+Date.now(),...o});save();dlg.close();render();toast("Rotation saved")};
+ $("#canB").onclick=()=>dlg.close();
+ if(r){let armed=false;$("#delB").onclick=e=>{if(!armed){armed=true;e.target.textContent="Tap again to delete";return}D.rotations=D.rotations.filter(x=>x.id!==id);save();dlg.close();render();toast("Rotation deleted")}}
+ dlg.showModal();
+}
+
+function acDialog(reg){
+ const a=reg?ac(reg):null;
+ const nextReg=()=>{const n=D.aircraft.filter(x=>x.type==="737 MAX 8").map(x=>+x.reg.slice(1,4));return"N"+(Math.max(100,...n)+1)+"MJ"};
+ frm.innerHTML=`<h3>${a?"Edit":"New"} aircraft</h3><div class="fg">
+  <label>Registration<input name="reg" required value="${esc(a?a.reg:nextReg())}" ${a?"readonly":""}></label>
+  <label>Type<input name="type" value="${esc(a?a.type:"737 MAX 8")}"></label>
+  <label>Business<input type="number" min="0" name="biz" value="${a?a.biz:12}"></label>
+  <label>Premium eco<input type="number" min="0" name="prem" value="${a?a.prem:24}"></label>
+  <label>Economy<input type="number" min="0" name="eco" value="${a?a.eco:132}"></label>
+  <label>Status<select name="status">${opts([["In service","In service"],["On order","On order"],["Maintenance","Maintenance"],["Retired","Retired"]],a?a.status:"In service")}</select></label>
+  <label class="full hint">New type? Start a new hundred, e.g. N201MJ.</label>
+ </div><div class="acts">${a?'<button type="button" class="btn del" id="delB">Remove</button>':""}<span class="sp"></span><button type="button" class="btn ghost" id="canB">Cancel</button><button class="btn">Save</button></div>`;
+ const f=frm.elements;frm.oninput=null;
+ frm.onsubmit=e=>{e.preventDefault();const reg=f.reg.value.trim().toUpperCase();if(!a&&ac(reg)){toast(reg+" already exists");return}
+  const o={reg,type:f.type.value.trim(),biz:+f.biz.value,prem:+f.prem.value,eco:+f.eco.value,base:"DEN",status:f.status.value};if(a)Object.assign(a,o);else D.aircraft.push(o);save();dlg.close();render()};
+ $("#canB").onclick=()=>dlg.close();
+ if(a){let armed=false;$("#delB").onclick=e=>{if(D.rotations.some(r=>r.ac===a.reg)){toast("Move or delete its rotations first");return}if(!armed){armed=true;e.target.textContent="Tap again to remove";return}D.aircraft=D.aircraft.filter(x=>x!==a);save();dlg.close();render()}}
+ dlg.showModal();
+}
+
+function rtDialog(code){
+ const rt=code?route(code):null;
+ frm.innerHTML=`<h3>${rt?"Edit":"New"} route</h3><div class="fg">
+  <label>Airport code<input name="code" list="apl" required maxlength="4" value="${esc(rt?.code)}" ${rt?"readonly":""} style="text-transform:uppercase"><datalist id="apl">${Object.entries(AIRPORTS).filter(([k])=>k!=="DEN").map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</datalist></label>
+  <label>Name<input name="name" required value="${esc(rt?.name)}"></label>
+  <label>Compass digit<select name="dir">${opts(DIRS.slice(1).map((d,i)=>[i+1,`${i+1} · ${d}`]),rt?rt.dir:3)}</select></label>
+  <label>Route pair (out)<input type="number" min="1" step="2" name="rr" value="${rt?rt.rr:1}"></label>
+  <label>Time zone vs DEN (h)<input type="number" step="0.5" name="off" value="${rt?rt.off:0}"></label>
+  <label>International no. <span class="hint">(1–99, else blank)</span><input type="number" min="1" max="99" name="intl" value="${rt?.intl||""}"></label>
+  <div class="calc" id="sug">Pick a known airport to fill direction, time zone and the next free route pair.</div>
+ </div><div class="acts">${rt?'<button type="button" class="btn del" id="delB">Delete</button>':""}<span class="sp"></span><button type="button" class="btn ghost" id="canB">Cancel</button><button class="btn">Save</button></div>`;
+ const f=frm.elements;
+ const nextRR=(dir)=>{const used=D.routes.filter(x=>x.dir==dir&&x.code!==code&&!x.intl).map(x=>x.rr);let n=1;while(used.includes(n))n+=2;return n};
+ frm.oninput=e=>{if(e.target.name==="code"&&!rt){const c=f.code.value.toUpperCase();if(AIRPORTS[c]){const b=bearing("DEN",c),d=dirDigit(b);f.name.value=AIRPORTS[c][0];f.dir.value=d;f.off.value=AIRPORTS[c][3]-AIRPORTS.DEN[3];f.rr.value=nextRR(d);
+   $("#sug").innerHTML=`Bearing from DEN <b>${Math.round(b)}°</b> → digit <b>${d} (${DIRS[d]})</b> · ${Math.round(distKm("DEN",c))} km · flights <b>MJ${d}${String(f.rr.value).padStart(2,"0")}x / MJ${d}${String(+f.rr.value+1).padStart(2,"0")}x</b>`}}
+  if(e.target.name==="dir"&&!rt)f.rr.value=nextRR(f.dir.value)};
+ frm.onsubmit=e=>{e.preventDefault();const c=f.code.value.trim().toUpperCase();if(!rt&&route(c)){toast(c+" already exists");return}
+  const rr=+f.rr.value;if(rr%2===0){toast("Route pair must be odd (01, 03…)");return}
+  const clash=D.routes.find(x=>x.code!==c&&!x.intl&&x.dir==f.dir.value&&x.rr==rr);if(clash&&!f.intl.value){toast(`MJ${f.dir.value}${String(rr).padStart(2,"0")}x is used by ${clash.code}`);return}
+  const o={code:c,name:f.name.value.trim(),dir:+f.dir.value,rr,off:+f.off.value,intl:f.intl.value?+f.intl.value:undefined};if(rt)Object.assign(rt,o);else D.routes.push(o);save();dlg.close();render()};
+ $("#canB").onclick=()=>dlg.close();
+ if(rt){let armed=false;$("#delB").onclick=e=>{if(D.rotations.some(r=>r.dest===rt.code)){toast("Delete its rotations first");return}if(!armed){armed=true;e.target.textContent="Tap again to delete";return}D.routes=D.routes.filter(x=>x!==rt);save();dlg.close();render()}}
+ dlg.showModal();
+}
+
+/* ---------- events ---------- */
+$("#nav").onclick=e=>{const v=e.target.dataset.v;if(!v)return;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b===e.target));document.querySelectorAll("main section").forEach(s=>s.hidden=s.id!=="v-"+v);scrollTo(0,0)};
+$("#filt").onclick=e=>{const b=e.target.closest("[data-f]");if(b){filter=b.dataset.f;render()}};
+$("#rotList").onclick=e=>{const a=e.target.closest("[data-add]");if(a)return rotDialog(null,a.dataset.add);const r=e.target.closest("[data-id]");if(r)rotDialog(r.dataset.id)};
+$("#addRot").onclick=()=>rotDialog();
+$("#addAc").onclick=()=>acDialog();
+$("#fleet").onclick=e=>{const r=e.target.closest("[data-ac]");if(r)acDialog(r.dataset.ac)};
+$("#addRt").onclick=()=>rtDialog();
+$("#routes").onclick=e=>{const r=e.target.closest("[data-rt]");if(r)rtDialog(r.dataset.rt)};
+$("#exp").onclick=()=>{const b=new Blob([JSON.stringify(D,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`meridian-air-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(a.href)};
+$("#imp").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.rotations)||!Array.isArray(d.aircraft)||!Array.isArray(d.routes))throw 0;D=d;save();render();toast("Backup imported")}catch(_){toast("That file isn't a Meridian backup")}e.target.value=""};
+let rArm=false;$("#reset").onclick=e=>{if(!rArm){rArm=true;e.target.textContent="Tap again: this replaces everything";return}D=SEED();save();render();rArm=false;e.target.textContent="Reset to starting schedule";toast("Reset done")};
+render();
 </script>
 </body>
 </html>
