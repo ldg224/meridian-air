@@ -6,6 +6,11 @@
 <title>Meridian Air · Ops</title>
 <meta name="theme-color" content="#0A1C42">
 <link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Meridian">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="img/icon-180.png">
@@ -13,12 +18,16 @@
 :root{--navy:#0A1C42;--navy2:#1A3678;--blue:#2A4FA0;--teal:#3482A8;--teal2:#4FB3C8;--red:#C8372D;--silver:#B8C2CC;--bg:#eef1f5;--card:#fff;--ink:#0F2350;--mute:#5f6b7d;--line:#dde3ea;--ok:#1d8a4e;--amber:#c27c00;--amberbg:#fff3d6;--redbg:#fbe3e0}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:env(safe-area-inset-bottom)}
-header{background:linear-gradient(180deg,#071533,#0C2250);color:#fff;position:sticky;top:0;z-index:5}
+header{background:linear-gradient(180deg,#071533,#0C2250);color:#fff;position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top)}
 header::after{content:"";display:block;height:5px;background:linear-gradient(115deg,#1A3678 0 18%,#3482A8 18% 30%,#0F2A5E 30% 44%,#4FB3C8 44% 52%,#2A4FA0 52% 68%,#6E7F96 68% 74%,#3482A8 74% 88%,#1A3678 88%)}
 .brand{display:flex;align-items:center;gap:10px}
 .brand img{height:30px;width:auto;flex:none}
 .word{font-family:Rubik,system-ui,sans-serif;font-weight:800;font-size:23px;letter-spacing:-.01em;line-height:1}
-.top{display:flex;align-items:center;gap:10px;max-width:1100px;margin:0 auto;padding:12px 16px 0}
+.top{display:flex;align-items:center;gap:10px;max-width:1100px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+.connect{background:#fff;border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.connect p{margin:0 0 8px;font-size:14px}
+.connect .row{display:flex;gap:8px}
+.connect input{flex:1;min-width:0}
 .top svg{flex:none}
 h1{margin:0}
 h2,h3,.stat b{font-family:Rubik,system-ui,sans-serif}
@@ -119,6 +128,7 @@ input,select,textarea{font:16px inherit;font-family:inherit;padding:8px 10px;bor
 </header>
 <main>
  <section id="v-rots">
+  <div class="connect" id="connectBox" hidden><p><b>Load your schedule.</b> This home-screen app keeps its own copy, separate from Safari. In Safari, open the app, go to <b>Numbers &amp; data</b>, tap <b>Copy link for another device</b>, then paste it here.</p><div class="row"><input id="cbIn" placeholder="Paste sync link or key" autocomplete="off"><button class="btn" id="cbGo">Connect</button></div></div>
   <div class="bar" id="filt"></div>
   <div class="stats" id="stats"></div>
   <div id="rotList"></div>
@@ -150,7 +160,7 @@ input,select,textarea{font:16px inherit;font-family:inherit;padding:8px 10px;bor
   </div></div>
   <div class="card"><h2>Cloud sync <small id="syncInfo"></small></h2><div class="notes">
    <p>When connected, every change saves to the cloud and each device loads the latest version when opened. Connect a device once with its sync link.</p>
-   <div id="syncForm" class="fg"><label class="full">Sync key<input id="sKey" type="password" autocomplete="off"></label></div>
+   <div id="syncForm" class="fg"><label class="full">Sync link or key<input id="sKey" type="password" autocomplete="off"></label></div>
    <div class="bar" style="margin-top:10px"><button class="btn" id="sConn">Connect</button><button class="btn ghost" id="sLink">Copy link for another device</button><button class="btn ghost" id="sNow">Sync now</button><button class="btn del" id="sOff">Disconnect</button></div>
   </div></div>
   <div class="card"><h2>Backup</h2><div class="notes">
@@ -392,21 +402,31 @@ const Sync={cfg:null,t:null,
  st(s){$("#syncSt").textContent=s},
  async call(fn,body){const r=await fetch(SB+fn,{method:"POST",headers:{apikey:SBK,"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error(j.message||"Sync failed");return j},
  push(){if(!this.cfg)return;this.st("Saving…");clearTimeout(this.t);this.t=setTimeout(async()=>{try{await this.call("meridian_put",{p_key:this.cfg.key,p_data:D});this.st("Saved to cloud "+new Date().toTimeString().slice(0,5))}catch(e){this.st("Not synced · saved on this device")}},1200)},
- async pull(){if(!this.cfg){this.st("");return}this.st("Syncing…");
+
+ // fresh: a device that has just connected takes the cloud copy if there is one
+ async pull(fresh){if(!this.cfg){this.st("");return}this.st("Syncing…");
   try{const r=await this.call("meridian_get",{p_key:this.cfg.key});const ru=r?.updated||0,lu=D.updated||0;
-   if(r&&r.rotations&&ru>lu){D=r;localStorage.setItem(KEY,JSON.stringify(D));render();this.st("Loaded from cloud")}
+   if(r&&r.rotations&&(fresh||ru>lu)){D=r;localStorage.setItem(KEY,JSON.stringify(D));render();this.st("Loaded from cloud")}
    else if(!r||lu>ru){D.updated=D.updated||Date.now();this.push()}else this.st("In sync")}
   catch(e){this.st(e.message==="Wrong sync key"?"Wrong sync key":"Offline · saved on this device")}},
- ui(){const on=!!this.cfg;$("#syncForm").hidden=on;$("#sConn").hidden=on;$("#sLink").hidden=$("#sOff").hidden=$("#sNow").hidden=!on;$("#syncInfo").textContent=on?"Connected":"Not connected"}
+ ui(){const on=!!this.cfg;$("#connectBox").hidden=on||!standalone;$("#syncForm").hidden=on;$("#sConn").hidden=on;$("#sLink").hidden=$("#sOff").hidden=$("#sNow").hidden=!on;$("#syncInfo").textContent=on?"Connected":"Not connected"}
 };
+const standalone=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+// accept a whole sync link, the part after #sync=, or a bare key
+function parseSync(v){v=(v||"").trim();const i=v.indexOf("#sync=");if(i>=0)v=v.slice(i+6);try{const o=JSON.parse(atob(decodeURIComponent(v)));if(o&&o.key)return o}catch(e){}return v&&!/[\s\/#]/.test(v)?{key:v}:null}
+async function connectWith(raw){const cfg=parseSync(raw);if(!cfg){toast("Paste the sync link or key");return}
+ try{await Sync.call("meridian_get",{p_key:cfg.key});Sync.cfg=cfg;localStorage.setItem(SK,JSON.stringify(cfg));Sync.ui();toast("Connected");Sync.pull(true)}catch(e){toast("Couldn't connect: "+e.message)}}
+let freshLink=false;
 try{Sync.cfg=JSON.parse(localStorage.getItem(SK));if(!Sync.cfg?.key||Sync.cfg.url)Sync.cfg=null}catch(e){}
-if(location.hash.startsWith("#sync=")){try{Sync.cfg=JSON.parse(atob(decodeURIComponent(location.hash.slice(6))));localStorage.setItem(SK,JSON.stringify(Sync.cfg))}catch(e){}history.replaceState(null,"",location.pathname)}
-$("#sConn").onclick=async()=>{const cfg={key:$("#sKey").value.trim()};if(!cfg.key){toast("Enter the sync key");return}
- try{await Sync.call("meridian_get",{p_key:cfg.key});Sync.cfg=cfg;localStorage.setItem(SK,JSON.stringify(cfg));Sync.ui();toast("Connected");Sync.pull()}catch(e){toast("Couldn't connect: "+e.message)}};
+if(location.hash.startsWith("#sync=")){const c=parseSync(location.hash);if(c){freshLink=!Sync.cfg||Sync.cfg.key!==c.key;Sync.cfg=c;localStorage.setItem(SK,JSON.stringify(c))}history.replaceState(null,"",location.pathname)}
+$("#sConn").onclick=()=>connectWith($("#sKey").value);
+$("#cbGo").onclick=()=>connectWith($("#cbIn").value);
 $("#sLink").onclick=async()=>{const l=location.origin+location.pathname+"#sync="+encodeURIComponent(btoa(JSON.stringify(Sync.cfg)));try{await navigator.clipboard.writeText(l);toast("Link copied. Open it on your other device")}catch(e){prompt("Copy this link",l)}};
 $("#sNow").onclick=()=>Sync.pull();
 let sArm=false;$("#sOff").onclick=e=>{if(!sArm){sArm=true;e.target.textContent="Tap again to disconnect";return}Sync.cfg=null;localStorage.removeItem(SK);Sync.ui();Sync.st("");sArm=false;e.target.textContent="Disconnect"};
-render();Sync.ui();Sync.pull();
+render();Sync.ui();Sync.pull(freshLink);
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")Sync.pull()});
 </script>
 </body>
