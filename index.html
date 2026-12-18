@@ -15,7 +15,7 @@ header{background:var(--navy);color:#fff;border-bottom:3px solid var(--red);posi
 .top svg{flex:none}
 h1{font-size:18px;margin:0;letter-spacing:.03em}
 .sub{font-size:11px;color:var(--silver);text-transform:uppercase;letter-spacing:.12em}
-.top .btn{margin-left:auto}
+.syncst{margin-left:auto;font-size:11px;color:var(--silver);text-align:right;max-width:140px}
 nav{max-width:1100px;margin:6px auto 0;display:flex;overflow-x:auto;scrollbar-width:none;padding:0 8px}
 nav::-webkit-scrollbar{display:none}
 nav button{background:none;border:0;color:var(--silver);font:600 14px/1 inherit;font-family:inherit;padding:12px 12px 11px;border-bottom:3px solid transparent;margin-bottom:-3px;cursor:pointer;white-space:nowrap}
@@ -96,6 +96,7 @@ input,select,textarea{font:16px inherit;font-family:inherit;padding:8px 10px;bor
  <div class="top">
   <svg width="34" height="34" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#1f3a68"/><path d="M16 6l2.6 6.5 7 .4-5.4 4.5 1.8 6.8L16 20.4l-6 3.8 1.8-6.8-5.4-4.5 7-.4z" fill="#fff"/><rect y="28" width="32" height="2" fill="#C0392B"/></svg>
   <div><h1>MERIDIAN AIR</h1><div class="sub">MJ · Ops desk · DEN</div></div>
+  <div class="syncst" id="syncSt"></div>
   <button class="btn" id="addRot">+ Rotation</button>
  </div>
  <nav id="nav">
@@ -136,6 +137,11 @@ input,select,textarea{font:16px inherit;font-family:inherit;padding:8px 10px;bor
    <p>Example: MJ4011 = 1st DEN→DFW, MJ4012 = 2nd, MJ4021 = 1st DFW→DEN. Numbers are worked out automatically from your rotations (suspended rotations don't take a number).</p>
    <p><b>Registrations:</b> N1xxMJ for 737 MAX 8s in delivery order; a new type starts a new hundred (N201MJ).</p>
   </div></div>
+  <div class="card"><h2>Google Sheets sync <small id="syncInfo"></small></h2><div class="notes">
+   <p>When connected, every change is saved to your Meridian Air Operations Desk sheet (readable copy in its <b>App schedule</b> tab), and each device loads the latest version when opened.</p>
+   <div id="syncForm" class="fg"><label class="full">Script URL<input id="sUrl" placeholder="https://script.google.com/macros/s/…/exec"></label><label class="full">Sync key<input id="sKey" type="password" autocomplete="off"></label></div>
+   <div class="bar" style="margin-top:10px"><button class="btn" id="sConn">Connect</button><button class="btn ghost" id="sLink">Copy link for another device</button><button class="btn ghost" id="sNow">Sync now</button><button class="btn del" id="sOff">Disconnect</button></div>
+  </div></div>
   <div class="card"><h2>Backup</h2><div class="notes">
    <p>Everything is saved in this browser only. Export a backup to move it to another device, then import it there.</p>
    <div class="bar"><button class="btn" id="exp">Export backup</button><label class="btn ghost" style="flex-direction:row;font-size:14px;color:var(--navy)">Import backup<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="btn del" id="reset">Reset to starting schedule</button></div>
@@ -167,7 +173,7 @@ const SEED=()=>({
 const KEY="meridian-ops-v1";
 let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!D||!D.rotations)D=SEED();
-const save=()=>localStorage.setItem(KEY,JSON.stringify(D));
+const save=()=>{D.updated=Date.now();localStorage.setItem(KEY,JSON.stringify(D));Sync.push()};
 
 /* ---------- time helpers ---------- */
 const $=s=>document.querySelector(s);
@@ -340,7 +346,31 @@ $("#routes").onclick=e=>{const r=e.target.closest("[data-rt]");if(r)rtDialog(r.d
 $("#exp").onclick=()=>{const b=new Blob([JSON.stringify(D,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`meridian-air-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(a.href)};
 $("#imp").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.rotations)||!Array.isArray(d.aircraft)||!Array.isArray(d.routes))throw 0;D=d;save();render();toast("Backup imported")}catch(_){toast("That file isn't a Meridian backup")}e.target.value=""};
 let rArm=false;$("#reset").onclick=e=>{if(!rArm){rArm=true;e.target.textContent="Tap again: this replaces everything";return}D=SEED();save();render();rArm=false;e.target.textContent="Reset to starting schedule";toast("Reset done")};
-render();
+/* ---------- Google Sheets sync (Apps Script web app in the ops sheet) ---------- */
+const SK="meridian-sync";
+const Sync={cfg:null,t:null,
+ st(s){$("#syncSt").textContent=s},
+ rows(){const I=derive();const rs=[...D.rotations].sort((a,b)=>a.ac.localeCompare(b.ac)||I[a.id].d[0]-I[b.id].d[0]);const o=[];
+  rs.forEach(r=>{const x=I[r.id];o.push([live(r)?x.out:"",r.ac,"DEN",r.dest,r.t[0],r.t[1],dur(x.blkOut),r.status,r.notes||""],[live(r)?x.back:"",r.ac,r.dest,"DEN",r.t[2],r.t[3],dur(x.blkBack),r.status,r.notes||""])});return o},
+ async call(body,cfg=this.cfg){const u=cfg.url+(cfg.url.includes("?")?"&":"?")+"key="+encodeURIComponent(cfg.key);
+  const r=await fetch(u,body?{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)}:{});const j=await r.json();if(!j.ok)throw new Error(j.error||"Sync failed");return j},
+ push(){if(!this.cfg)return;this.st("Saving…");clearTimeout(this.t);this.t=setTimeout(async()=>{try{await this.call({data:D,rows:this.rows()});this.st("Saved to Sheets "+new Date().toTimeString().slice(0,5))}catch(e){this.st("Not synced · saved on this device")}},1200)},
+ async pull(){if(!this.cfg){this.st("");return}this.st("Syncing…");
+  try{const j=await this.call();const ru=j.data?.updated||0,lu=D.updated||0;
+   if(j.data&&ru>lu){D=j.data;localStorage.setItem(KEY,JSON.stringify(D));render();this.st("Loaded from Sheets")}
+   else if(!j.data||lu>ru)this.push();else this.st("In sync with Sheets")}
+  catch(e){this.st("Offline · saved on this device")}},
+ ui(){const on=!!this.cfg;$("#syncForm").hidden=on;$("#sConn").hidden=on;$("#sLink").hidden=$("#sOff").hidden=$("#sNow").hidden=!on;$("#syncInfo").textContent=on?"Connected":"Not connected"}
+};
+try{Sync.cfg=JSON.parse(localStorage.getItem(SK))}catch(e){}
+if(location.hash.startsWith("#sync=")){try{Sync.cfg=JSON.parse(atob(decodeURIComponent(location.hash.slice(6))));localStorage.setItem(SK,JSON.stringify(Sync.cfg))}catch(e){}history.replaceState(null,"",location.pathname)}
+$("#sConn").onclick=async()=>{const cfg={url:$("#sUrl").value.trim(),key:$("#sKey").value.trim()};if(!cfg.url||!cfg.key){toast("Enter the script URL and key");return}
+ try{await Sync.call(null,cfg);Sync.cfg=cfg;localStorage.setItem(SK,JSON.stringify(cfg));Sync.ui();toast("Connected to Google Sheets");Sync.pull()}catch(e){toast("Couldn't connect: "+e.message)}};
+$("#sLink").onclick=async()=>{const l=location.origin+location.pathname+"#sync="+encodeURIComponent(btoa(JSON.stringify(Sync.cfg)));try{await navigator.clipboard.writeText(l);toast("Link copied. Open it on your other device")}catch(e){prompt("Copy this link",l)}};
+$("#sNow").onclick=()=>Sync.pull();
+let sArm=false;$("#sOff").onclick=e=>{if(!sArm){sArm=true;e.target.textContent="Tap again to disconnect";return}Sync.cfg=null;localStorage.removeItem(SK);Sync.ui();Sync.st("");sArm=false;e.target.textContent="Disconnect"};
+render();Sync.ui();Sync.pull();
+addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")Sync.pull()});
 </script>
 </body>
 </html>
