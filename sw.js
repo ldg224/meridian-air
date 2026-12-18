@@ -1,5 +1,5 @@
 // Network first so updates show straight away; cached copy when offline.
-const CACHE = "meridian-v2";
+const CACHE = "meridian-v3";
 self.addEventListener("install", e => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", e => {

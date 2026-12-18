@@ -403,10 +403,10 @@ const Sync={cfg:null,t:null,
  async call(fn,body){const r=await fetch(SB+fn,{method:"POST",headers:{apikey:SBK,"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error(j.message||"Sync failed");return j},
  push(){if(!this.cfg)return;this.st("Saving…");clearTimeout(this.t);this.t=setTimeout(async()=>{try{await this.call("meridian_put",{p_key:this.cfg.key,p_data:D});this.st("Saved to cloud "+new Date().toTimeString().slice(0,5))}catch(e){this.st("Not synced · saved on this device")}},1200)},
 
- // fresh: a device that has just connected takes the cloud copy if there is one
+ // newest copy wins: an untouched device (updated 0) loads the cloud; a device with newer edits uploads them
  async pull(fresh){if(!this.cfg){this.st("");return}this.st("Syncing…");
   try{const r=await this.call("meridian_get",{p_key:this.cfg.key});const ru=r?.updated||0,lu=D.updated||0;
-   if(r&&r.rotations&&(fresh||ru>lu)){D=r;localStorage.setItem(KEY,JSON.stringify(D));render();this.st("Loaded from cloud")}
+   if(r&&r.rotations&&ru>lu){D=r;localStorage.setItem(KEY,JSON.stringify(D));render();this.st("Loaded from cloud")}
    else if(!r||lu>ru){D.updated=D.updated||Date.now();this.push()}else this.st("In sync")}
   catch(e){this.st(e.message==="Wrong sync key"?"Wrong sync key":"Offline · saved on this device")}},
  ui(){const on=!!this.cfg;$("#connectBox").hidden=on||!standalone;$("#syncForm").hidden=on;$("#sConn").hidden=on;$("#sLink").hidden=$("#sOff").hidden=$("#sNow").hidden=!on;$("#syncInfo").textContent=on?"Connected":"Not connected"}
